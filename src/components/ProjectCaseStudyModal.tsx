@@ -35,13 +35,17 @@ export function ProjectCaseStudyModal() {
     lang === "ar" ? activeCaseStudy.metrics_ar : activeCaseStudy.metrics_en;
 
   const resolveProjectImage = (key: string) => {
-    if (key && (key.startsWith("/") || key.startsWith("http"))) {
+    const bp = process.env.NEXT_PUBLIC_BASE_PATH || "";
+    if (key && key.startsWith("http")) {
       return key;
     }
-    if (key === "project-fintech") return "/images/project-fintech.png?v=2";
-    if (key === "project-devtools") return "/images/project-devtools.png?v=2";
-    if (key === "project-health") return "/images/project-health.png?v=2";
-    return "/images/project-erp.png?v=2";
+    if (key && key.startsWith("/")) {
+      return `${bp}${key}`;
+    }
+    if (key === "project-fintech") return `${bp}/images/project-fintech.png?v=2`;
+    if (key === "project-devtools") return `${bp}/images/project-devtools.png?v=2`;
+    if (key === "project-health") return `${bp}/images/project-health.png?v=2`;
+    return `${bp}/images/project-erp.png?v=2`;
   };
 
   const imgSrc = resolveProjectImage(activeCaseStudy.image_url);

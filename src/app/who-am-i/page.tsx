@@ -43,7 +43,7 @@ export default function WhoAmIPage() {
               <div className="relative rounded-[28px] border border-slate-200/90 bg-white/90 p-3 shadow-2xl dark:border-white/[0.12] dark:bg-[#0d1220]/90">
                 <div className="relative aspect-[3/3.7] w-full overflow-hidden rounded-[20px] bg-slate-950">
                   <img
-                    src="/images/hero-portrait.png?v=2"
+                    src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/images/hero-portrait.png?v=2`}
                     alt={name}
                     className="h-full w-full object-cover object-top"
                   />

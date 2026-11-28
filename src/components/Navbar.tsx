@@ -70,7 +70,7 @@ export function Navbar() {
           >
             <div className="relative h-9 w-9 sm:h-10 sm:w-10 overflow-hidden rounded-full border border-slate-200 dark:border-white/15 bg-slate-900 shrink-0">
               <img
-                src="/images/hero-portrait.png?v=2"
+                src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/images/hero-portrait.png?v=2`}
                 alt={profileName}
                 className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
               />
