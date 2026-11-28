@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 760" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="640" y2="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070B14" />
+      <stop offset="50%" stop-color="#0C1424" />
+      <stop offset="100%" stop-color="#090D16" />
+    </linearGradient>
+    <radialGradient id="rimBlue" cx="78%" cy="32%" r="55%">
+      <stop offset="0%" stop-color="#1E40AF" stop-opacity="0.38" />
+      <stop offset="100%" stop-color="#070B14" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="rimWarm" cx="25%" cy="68%" r="55%">
+      <stop offset="0%" stop-color="#9A3412" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#070B14" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="suitGrad" x1="160" y1="450" x2="480" y2="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141821" />
+      <stop offset="100%" stop-color="#090B10" />
+    </linearGradient>
+    <linearGradient id="skinGrad" x1="230" y1="180" x2="410" y2="410" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D6A78A" />
+      <stop offset="55%" stop-color="#C08B6D" />
+      <stop offset="100%" stop-color="#9E6B4F" />
+    </linearGradient>
+  </defs>
+
+  <!-- Studio Backdrop -->
+  <rect width="640" height="760" rx="28" fill="url(#bgGrad)" />
+  <rect width="640" height="760" rx="28" fill="url(#rimBlue)" />
+  <rect width="640" height="760" rx="28" fill="url(#rimWarm)" />
+
+  <!-- Subtle HUD / Engineering Accent Top Right -->
+  <g opacity="0.22" stroke="#64748B" stroke-width="1.5">
+    <path d="M470 36 H590 L605 52" />
+    <line x1="515" y1="46" x2="520" y2="36" />
+    <line x1="528" y1="46" x2="533" y2="36" />
+    <line x1="541" y1="46" x2="546" y2="36" />
+  </g>
+
+  <!-- Shoulders & tailored blazer + turtleneck (inspired by studio portrait) -->
+  <path d="M95 760 C105 565 185 495 320 495 C455 495 535 565 545 760 Z" fill="url(#suitGrad)" />
+  <!-- Turtleneck collar -->
+  <path d="M258 430 H382 L396 525 C355 542 285 542 244 525 Z" fill="#0D0F14" />
+  <!-- Blazer lapels -->
+  <path d="M254 475 L195 620 L282 690 L315 535 Z" fill="#1B202C" opacity="0.7" />
+  <path d="M386 475 L445 620 L358 690 L325 535 Z" fill="#171B26" opacity="0.85" />
+
+  <!-- Neck -->
+  <path d="M272 385 H368 V452 C368 468 272 468 272 452 Z" fill="url(#skinGrad)" />
+
+  <!-- Head structure -->
+  <path d="M228 245 C228 168 268 135 320 135 C372 135 412 168 412 245 C412 332 382 405 320 405 C258 405 228 332 228 245 Z" fill="url(#skinGrad)" />
+
+  <!-- Ears -->
+  <ellipse cx="224" cy="278" rx="12" ry="26" fill="#B57E61" />
+  <ellipse cx="416" cy="278" rx="12" ry="26" fill="#9E6B4F" />
+
+  <!-- Modern short textured hair -->
+  <path d="M226 242 C220 175 254 115 324 115 C388 115 420 165 414 242 C406 205 395 178 365 174 C330 170 295 182 265 174 C240 176 232 204 226 242 Z" fill="#10131A" />
+
+  <!-- Eyebrows -->
+  <path d="M256 244 Q282 236 304 244" stroke="#181B24" stroke-width="6" stroke-linecap="round" />
+  <path d="M336 244 Q358 236 384 244" stroke="#181B24" stroke-width="6" stroke-linecap="round" />
+
+  <!-- Eyes -->
+  <ellipse cx="280" cy="266" rx="13" ry="8" fill="#F8FAFC" />
+  <circle cx="280" cy="266" r="6" fill="#1E293B" />
+  <circle cx="278" cy="264" r="2" fill="#FFFFFF" />
+
+  <ellipse cx="360" cy="266" rx="13" ry="8" fill="#F8FAFC" />
+  <circle cx="360" cy="266" r="6" fill="#1E293B" />
+  <circle cx="358" cy="264" r="2" fill="#FFFFFF" />
+
+  <!-- Modern thin metallic eyeglasses with subtle cyan reflection -->
+  <rect x="246" y="246" width="66" height="44" rx="14" stroke="#CBD5E1" stroke-width="3" fill="#38BDF8" fill-opacity="0.08" />
+  <rect x="328" y="246" width="66" height="44" rx="14" stroke="#CBD5E1" stroke-width="3" fill="#38BDF8" fill-opacity="0.08" />
+  <path d="M312 264 Q320 258 328 264" stroke="#CBD5E1" stroke-width="3" />
+  <line x1="226" y1="262" x2="246" y2="262" stroke="#94A3B8" stroke-width="2.5" />
+  <line x1="394" y1="262" x2="414" y2="262" stroke="#94A3B8" stroke-width="2.5" />
+
+  <!-- Nose & subtle beard/mustache -->
+  <path d="M320 264 L314 316 Q320 323 328 316" stroke="#8C583E" stroke-width="3.5" stroke-linecap="round" fill="none" />
+  <!-- Well-groomed short beard & mustache -->
+  <path d="M292 342 Q320 332 348 342" stroke="#181C26" stroke-width="7" stroke-linecap="round" />
+  <path d="M298 352 Q320 359 342 352" stroke="#7C4D36" stroke-width="3.5" stroke-linecap="round" />
+  <path d="M242 315 C248 368 278 404 320 404 C362 404 392 368 398 315 C390 354 364 386 320 386 C276 386 250 354 242 315 Z" fill="#161A24" opacity="0.82" />
+</svg>
