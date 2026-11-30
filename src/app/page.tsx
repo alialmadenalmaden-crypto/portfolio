@@ -5,9 +5,7 @@ import Link from "next/link";
 import { useApp } from "@/context/AppContext";
 import { AnimatedCounter } from "@/components/AnimatedCounter";
 import { LuxuryProjectCard } from "@/components/LuxuryProjectCard";
-import { ArchitecturalStackLayers } from "@/components/ArchitecturalStackLayers";
 import { MarqueeSpotlightSkills } from "@/components/MarqueeSpotlightSkills";
-import { ConnectedTechTree } from "@/components/ConnectedTechTree";
 import { Tilt3DCard } from "@/components/Tilt3DCard";
 import { KineticHeading } from "@/components/KineticHeading";
 import { ScrollCameraSection } from "@/components/ScrollCameraSection";
@@ -25,8 +23,6 @@ import {
   MapPin,
   Sparkles,
   Layers,
-  Tv,
-  GitBranch,
   Briefcase,
   Code2,
   ShieldCheck,
@@ -47,9 +43,6 @@ export default function HomePage() {
   const experiences = data?.experiences || [];
 
   const [copied, setCopied] = useState(false);
-  const [skillView, setSkillView] = useState<"layers" | "spotlight" | "tree">(
-    "layers"
-  );
 
   // Embedded Contact Studio state
   const [senderName, setSenderName] = useState("");
@@ -369,68 +362,29 @@ export default function HomePage() {
         </div>
       </ScrollCameraSection>
 
-      {/* SCENE 04: MULTI-MODE INTERACTIVE SKILLS ARSENAL */}
+      {/* SCENE 04: INTERACTIVE MOVING SKILLS MARQUEE */}
       <ScrollCameraSection className="mt-24">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-theme-accent">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>
-                {lang === "ar"
-                  ? "الفصل الثاني // المعمارية والتقنيات"
-                  : "CHAPTER 02 // TECHNICAL ARCHITECTURE"}
-              </span>
-            </div>
-            <KineticHeading
-              as="h2"
-              text={
-                lang === "ar"
-                  ? "ترسانة التقنيات عبر طبقات النظام الأربعة"
-                  : "Core Full-Stack Engineering Arsenal"
-              }
-              className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white"
-            />
+        <div className="mb-10 space-y-2">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-theme-accent">
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>
+              {lang === "ar"
+                ? "الفصل الثاني // المهارات والتقنيات"
+                : "CHAPTER 02 // TECHNICAL SKILLS"}
+            </span>
           </div>
-
-          {/* Live 3-Mode Skills View Switcher Right on Home Page */}
-          <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-white/80 p-1.5 backdrop-blur-xl dark:border-white/[0.08] dark:bg-white/[0.04] self-start lg:self-auto">
-            {(
-              [
-                { id: "layers", labelAr: "الطبقات المعمارية", labelEn: "Layers", icon: Layers },
-                { id: "spotlight", labelAr: "الشريط السينمائي", labelEn: "Spotlight", icon: Tv },
-                { id: "tree", labelAr: "شجرة الترابط", labelEn: "Tech Tree", icon: GitBranch },
-              ] as const
-            ).map((opt) => {
-              const Icon = opt.icon;
-              const active = skillView === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setSkillView(opt.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
-                    active
-                      ? "bg-slate-900 text-white shadow-md dark:bg-white dark:text-slate-950"
-                      : "text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white"
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{lang === "ar" ? opt.labelAr : opt.labelEn}</span>
-                </button>
-              );
-            })}
-          </div>
+          <KineticHeading
+            as="h2"
+            text={
+              lang === "ar"
+                ? "المهارات والتقنيات البرمجية"
+                : "Core Full-Stack Engineering Skills"
+            }
+            className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white"
+          />
         </div>
 
-        {skillView === "layers" && (
-          <ArchitecturalStackLayers skills={skills} lang={lang} />
-        )}
-        {skillView === "spotlight" && (
-          <MarqueeSpotlightSkills skills={skills} lang={lang} />
-        )}
-        {skillView === "tree" && (
-          <ConnectedTechTree skills={skills} lang={lang} />
-        )}
+        <MarqueeSpotlightSkills skills={skills} lang={lang} />
       </ScrollCameraSection>
 
       {/* SCENE 05: ENGINEERING METHODOLOGY & CAREER EXPERIENCE */}

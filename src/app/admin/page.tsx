@@ -9,6 +9,8 @@ import {
   type CustomSocialItem,
 } from "@/lib/media";
 import { SocialPlatformIcon } from "@/components/SocialPlatformIcon";
+import { encodeSkillMeta, getSkillDisplayName } from "@/lib/skillMeta";
+import { getTechBrandProfile } from "@/components/TechBrandIcon";
 import {
   User,
   FolderGit2,
@@ -62,11 +64,36 @@ export default function AdminDashboardPage() {
 
   const [newSkill, setNewSkill] = useState({
     category: "frontend",
-    name: "",
+    name_ar: "",
+    name_en: "",
+    icon: "flutter",
     level: 90,
     description_ar: "",
     description_en: "",
   });
+
+  const handleSkillIconUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const size = 128;
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, size, size);
+          const dataUrl = canvas.toDataURL("image/png");
+          setNewSkill((prev) => ({ ...prev, icon: dataUrl }));
+        }
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
 
   const [newSocial, setNewSocial] = useState({
     platform: "x",
@@ -324,22 +351,35 @@ export default function AdminDashboardPage() {
 
   const handleAddSkill = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newSkill.name) return;
+    if (!newSkill.name_ar.trim() && !newSkill.name_en.trim()) return;
     setSaving(true);
     try {
+      const encodedName = encodeSkillMeta({
+        nameAr: newSkill.name_ar,
+        nameEn: newSkill.name_en,
+        icon: newSkill.icon,
+      });
       const res = await fetch("/api/portfolio", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           type: "add_skill",
-          skill: newSkill,
+          skill: {
+            category: newSkill.category,
+            name: encodedName,
+            level: newSkill.level,
+            description_ar: newSkill.description_ar,
+            description_en: newSkill.description_en || newSkill.description_ar,
+          },
         }),
       });
       if (res.ok) {
         await refreshData();
         setNewSkill({
           category: "frontend",
-          name: "",
+          name_ar: "",
+          name_en: "",
+          icon: "flutter",
           level: 90,
           description_ar: "",
           description_en: "",
@@ -1283,66 +1323,181 @@ export default function AdminDashboardPage() {
         <div className="space-y-8">
           <form
             onSubmit={handleAddSkill}
-            className="cinema-card p-6 sm:p-8 space-y-4"
+            className="cinema-card p-6 sm:p-8 space-y-5"
           >
             <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
               {lang === "ar" ? "إضافة مهارة أو تقنية جديدة" : "Add New Skill"}
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <select
-                value={newSkill.category}
-                onChange={(e) => setNewSkill({ ...newSkill, category: e.target.value })}
-                className={inputClass}
-              >
-                <option value="frontend">Frontend (واجهات أمامية)</option>
-                <option value="backend">Backend (أنظمة خلفية)</option>
-                <option value="database">Database (قواعد بيانات)</option>
-                <option value="devops">DevOps (سحابة وأتمتة)</option>
-              </select>
 
-              <input
-                type="text"
-                required
-                dir="ltr"
-                placeholder="Skill Name (e.g. GraphQL / Docker)"
-                value={newSkill.name}
-                onChange={(e) => setNewSkill({ ...newSkill, name: e.target.value })}
-                className={inputClass}
-              />
+            {/* Arabic Name + English Name */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  {lang === "ar" ? "اسم المهارة (عربي) *" : "Skill Name (Arabic) *"}
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder={lang === "ar" ? "مثال: فلاتر / بايثون / تصميم UI" : "Arabic Name"}
+                  value={newSkill.name_ar}
+                  onChange={(e) => setNewSkill({ ...newSkill, name_ar: e.target.value })}
+                  className={inputClass}
+                />
+              </div>
 
-              <input
-                type="number"
-                min={40}
-                max={100}
-                placeholder="Level %"
-                value={newSkill.level}
-                onChange={(e) =>
-                  setNewSkill({ ...newSkill, level: Number(e.target.value) })
-                }
-                className={inputClass}
-              />
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  {lang === "ar" ? "اسم المهارة (إنجليزي) *" : "Skill Name (English) *"}
+                </label>
+                <input
+                  type="text"
+                  required
+                  dir="ltr"
+                  placeholder="e.g. Flutter / Python / Figma"
+                  value={newSkill.name_en}
+                  onChange={(e) => setNewSkill({ ...newSkill, name_en: e.target.value })}
+                  className={inputClass}
+                />
+              </div>
             </div>
 
+            {/* Category + Level + Built-in Icon Picker / Custom Upload */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  {lang === "ar" ? "التصنيف" : "Category"}
+                </label>
+                <select
+                  value={newSkill.category}
+                  onChange={(e) => setNewSkill({ ...newSkill, category: e.target.value })}
+                  className={inputClass}
+                >
+                  <option value="frontend">Frontend (واجهات أمامية)</option>
+                  <option value="backend">Backend (أنظمة خلفية)</option>
+                  <option value="database">Database (قواعد بيانات)</option>
+                  <option value="devops">DevOps (سحابة وأتمتة)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  {lang === "ar" ? "نسبة الإتقان (%)" : "Mastery Level (%)"}
+                </label>
+                <input
+                  type="number"
+                  min={40}
+                  max={100}
+                  value={newSkill.level}
+                  onChange={(e) =>
+                    setNewSkill({ ...newSkill, level: Number(e.target.value) })
+                  }
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  {lang === "ar" ? "أيقونة المهارة" : "Skill Icon"}
+                </label>
+                <select
+                  value={newSkill.icon.startsWith("data:") || newSkill.icon.startsWith("http") ? "custom" : newSkill.icon}
+                  onChange={(e) => {
+                    if (e.target.value !== "custom") {
+                      setNewSkill({ ...newSkill, icon: e.target.value });
+                    }
+                  }}
+                  className={inputClass}
+                >
+                  <option value="flutter">Flutter (فلاتر)</option>
+                  <option value="python">Python (بايثون)</option>
+                  <option value="react">React</option>
+                  <option value="next">Next.js</option>
+                  <option value="typescript">TypeScript</option>
+                  <option value="tailwind">Tailwind CSS</option>
+                  <option value="node">Node.js</option>
+                  <option value="nestjs">NestJS / Express</option>
+                  <option value="postgresql">PostgreSQL</option>
+                  <option value="prisma">Prisma ORM</option>
+                  <option value="redis">Redis</option>
+                  <option value="docker">Docker & Cloud</option>
+                  <option value="git">Git & CI/CD</option>
+                  <option value="figma">Figma / UI Design</option>
+                  <option value="firebase">Firebase / Supabase</option>
+                  <option value="custom">صورة أيقونة مخصصة (مرفوعة)</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Live Icon Preview + Upload Custom Icon Image */}
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-white/[0.08] dark:bg-white/[0.03]">
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-white text-theme-accent shadow-sm dark:border-white/15 dark:bg-white/10">
+                  {getTechBrandProfile(
+                    encodeSkillMeta({
+                      nameAr: newSkill.name_ar || "Skill",
+                      nameEn: newSkill.name_en || "Skill",
+                      icon: newSkill.icon,
+                    }),
+                    newSkill.category
+                  ).renderLogo("h-6 w-6")}
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-slate-900 dark:text-white">
+                    {lang === "ar" ? "معاينة أيقونة المهارة" : "Icon Preview"}
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {lang === "ar"
+                      ? "يمكنك اختيار أيقونة جاهزة من القائمة أو رفع صورة أيقونة من جهازك."
+                      : "Pick a built-in icon above or upload a custom icon image."}
+                  </p>
+                </div>
+              </div>
+
+              <label className="cursor-pointer inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-800 shadow-sm transition hover:bg-slate-100 dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/15">
+                <Camera className="h-3.5 w-3.5" />
+                <span>{lang === "ar" ? "رفع أيقونة من جهازك" : "Upload Icon"}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleSkillIconUpload}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
+            {/* Description Arabic + English */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <input
-                type="text"
-                placeholder={lang === "ar" ? "وصف المهارة (عربي)" : "Description (Arabic)"}
-                value={newSkill.description_ar}
-                onChange={(e) =>
-                  setNewSkill({ ...newSkill, description_ar: e.target.value })
-                }
-                className={inputClass}
-              />
-              <input
-                type="text"
-                dir="ltr"
-                placeholder="Description (English)"
-                value={newSkill.description_en}
-                onChange={(e) =>
-                  setNewSkill({ ...newSkill, description_en: e.target.value })
-                }
-                className={inputClass}
-              />
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  {lang === "ar" ? "نص عن المهارة (عربي) *" : "Description (Arabic) *"}
+                </label>
+                <textarea
+                  rows={2}
+                  required
+                  placeholder={lang === "ar" ? "اكتب نبذة مختصرة عن خبرتك بهذه المهارة..." : "Describe your experience..."}
+                  value={newSkill.description_ar}
+                  onChange={(e) =>
+                    setNewSkill({ ...newSkill, description_ar: e.target.value })
+                  }
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  {lang === "ar" ? "نص عن المهارة (إنجليزي)" : "Description (English)"}
+                </label>
+                <textarea
+                  rows={2}
+                  dir="ltr"
+                  placeholder="Short description in English (optional)"
+                  value={newSkill.description_en}
+                  onChange={(e) =>
+                    setNewSkill({ ...newSkill, description_en: e.target.value })
+                  }
+                  className={inputClass}
+                />
+              </div>
             </div>
 
             <button
@@ -1356,27 +1511,35 @@ export default function AdminDashboardPage() {
           </form>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {(data?.skills || []).map((sk) => (
-              <div
-                key={sk.id}
-                className="cinema-card p-5 flex items-center justify-between gap-4"
-              >
-                <div>
-                  <span className="font-mono text-xs text-slate-400">
-                    {sk.category} • {sk.level}%
-                  </span>
-                  <h4 className="text-base font-bold text-slate-900 dark:text-white">
-                    {sk.name}
-                  </h4>
-                </div>
-                <button
-                  onClick={() => handleDeleteSkill(sk.id)}
-                  className="rounded-xl border border-red-500/20 bg-red-500/10 p-2.5 text-red-500 hover:bg-red-500/20"
+            {(data?.skills || []).map((sk) => {
+              const brand = getTechBrandProfile(sk.name, sk.category);
+              return (
+                <div
+                  key={sk.id}
+                  className="cinema-card p-5 flex items-center justify-between gap-4"
                 >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
-            ))}
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 text-theme-accent dark:border-white/10 dark:bg-white/5">
+                      {brand.renderLogo("h-5 w-5")}
+                    </div>
+                    <div className="min-w-0">
+                      <span className="font-mono text-xs text-slate-400">
+                        {sk.category} • {sk.level}%
+                      </span>
+                      <h4 className="text-base font-bold text-slate-900 dark:text-white truncate">
+                        {getSkillDisplayName(sk.name, lang)}
+                      </h4>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => handleDeleteSkill(sk.id)}
+                    className="rounded-xl border border-red-500/20 bg-red-500/10 p-2.5 text-red-500 hover:bg-red-500/20 shrink-0"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

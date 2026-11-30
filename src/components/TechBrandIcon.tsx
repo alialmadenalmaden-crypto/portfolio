@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { parseSkillMeta } from "@/lib/skillMeta";
 
 export interface TechBrandProfile {
   shortName: string;
@@ -14,8 +15,122 @@ export interface TechBrandProfile {
   renderLogo: (className?: string) => React.ReactNode;
 }
 
-export function getTechBrandProfile(name: string, category: string): TechBrandProfile {
-  const lower = name.toLowerCase();
+export function getTechBrandProfile(rawName: string, category: string): TechBrandProfile {
+  const meta = parseSkillMeta(rawName);
+  const name = meta.en || meta.ar || rawName;
+  const customIcon = meta.icon;
+  const lower = `${name} ${customIcon}`.toLowerCase();
+
+  const customRenderer = customIcon
+    ? customIcon.startsWith("data:") ||
+      customIcon.startsWith("http://") ||
+      customIcon.startsWith("https://") ||
+      customIcon.startsWith("/")
+      ? (className = "h-6 w-6") => (
+          <img
+            src={customIcon}
+            alt={name}
+            className={`${className} object-contain rounded-md`}
+          />
+        )
+      : null
+    : null;
+
+  if (customRenderer) {
+    return {
+      shortName: name,
+      tagAr: "مهارة تقنية متخصصة",
+      tagEn: "Specialized Skill",
+      tierAr: "خبرة عملية",
+      tierEn: "Production Skill",
+      archRoleAr: "تقنية مضافة من لوحة التحكم وتُستخدم في بناء وتطوير المشاريع الحديثة.",
+      archRoleEn: "Custom engineering skill managed directly from the dashboard.",
+      subTags: [name, category.toUpperCase()],
+      renderLogo: customRenderer,
+    };
+  }
+
+  // Flutter
+  if (lower.includes("flutter")) {
+    return {
+      shortName: name,
+      tagAr: "تطوير تطبيقات الموبايل",
+      tagEn: "Cross-Platform Mobile",
+      tierAr: "تطبيقات Android & iOS",
+      tierEn: "Mobile Craft",
+      archRoleAr: "بناء تطبيقات موبايل عالية الأداء لنظامي Android و iOS بقاعدة كود موحّدة.",
+      archRoleEn: "Building smooth native-compiled Android & iOS applications from a single codebase.",
+      subTags: ["Dart", "Android & iOS", "State Management", "REST APIs"],
+      renderLogo: (className = "h-6 w-6") => (
+        <svg viewBox="0 0 32 32" className={className} fill="none">
+          <path d="M18.5 3.5L6 16l3.8 3.8L26 3.5h-7.5z" fill="currentColor" fillOpacity="0.85" />
+          <path d="M18.5 15.2L11.7 22l6.8 6.5H26l-6.8-6.5 6.8-6.8h-7.5z" fill="currentColor" />
+        </svg>
+      ),
+    };
+  }
+
+  // Python
+  if (lower.includes("python")) {
+    return {
+      shortName: name,
+      tagAr: "البرمجة والذكاء الاصطناعي",
+      tagEn: "Backend & AI Engineering",
+      tierAr: "خوادم وأتمتة",
+      tierEn: "Backend & Automation",
+      archRoleAr: "تطوير الخدمات الخلفية، الأتمتة، ومعالجة البيانات وتكاملات الذكاء الاصطناعي.",
+      archRoleEn: "Backend APIs, automation workflows, and AI/data engineering.",
+      subTags: ["FastAPI", "Django", "Automation", "AI / ML"],
+      renderLogo: (className = "h-6 w-6") => (
+        <svg viewBox="0 0 32 32" className={className} fill="none">
+          <path d="M15.8 4C11 4 11.4 6.1 11.4 6.1V8.8H16V9.6H9.2C9.2 9.6 6 9.2 6 14.1C6 19 8.8 18.8 8.8 18.8H10.6V16.4C10.6 16.4 10.5 13.6 13.4 13.6H18.1C18.1 13.6 20.6 13.6 20.6 11.1V6.6C20.6 6.6 21 4 15.8 4ZM13.5 5.6C14 5.6 14.4 6 14.4 6.5C14.4 7 14 7.4 13.5 7.4C13 7.4 12.6 7 12.6 6.5C12.6 6 13 5.6 13.5 5.6Z" fill="currentColor" />
+          <path d="M16.2 28C21 28 20.6 25.9 20.6 25.9V23.2H16V22.4H22.8C22.8 22.4 26 22.8 26 17.9C26 13 23.2 13.2 23.2 13.2H21.4V15.6C21.4 15.6 21.5 18.4 18.6 18.4H13.9C13.9 18.4 11.4 18.4 11.4 20.9V25.4C11.4 25.4 11 28 16.2 28ZM18.5 26.4C18 26.4 17.6 26 17.6 25.5C17.6 25 18 24.6 18.5 24.6C19 24.6 19.4 25 19.4 25.5C19.4 26 19 26.4 18.5 26.4Z" fill="currentColor" fillOpacity="0.72" />
+        </svg>
+      ),
+    };
+  }
+
+  // Figma / Design
+  if (lower.includes("figma") || lower.includes("design") || lower.includes("ui/ux")) {
+    return {
+      shortName: name,
+      tagAr: "تصميم الواجهات وتجربة المستخدم",
+      tagEn: "UI/UX & Product Design",
+      tierAr: "تصميم احترافي",
+      tierEn: "Design Systems",
+      archRoleAr: "تصميم واجهات عصرية وأنظمة تصميم متكاملة ونماذج تفاعلية قبل التنفيذ البرمجي.",
+      archRoleEn: "Crafting design systems, wireframes, and high-fidelity interactive prototypes.",
+      subTags: ["UI/UX", "Design Systems", "Prototyping", "Responsive"],
+      renderLogo: (className = "h-6 w-6") => (
+        <svg viewBox="0 0 32 32" className={className} fill="none">
+          <path d="M12.5 5H16V12H12.5A3.5 3.5 0 0 1 12.5 5Z" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M16 5H19.5A3.5 3.5 0 0 1 19.5 12H16V5Z" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M12.5 12H16V19H12.5A3.5 3.5 0 0 1 12.5 12Z" stroke="currentColor" strokeWidth="1.8" />
+          <circle cx="19.5" cy="15.5" r="3.5" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M12.5 19H16V22.5A3.5 3.5 0 1 1 12.5 19Z" stroke="currentColor" strokeWidth="1.8" />
+        </svg>
+      ),
+    };
+  }
+
+  // Firebase / Supabase
+  if (lower.includes("firebase") || lower.includes("supabase")) {
+    return {
+      shortName: name,
+      tagAr: "قواعد بيانات وخدمات سحابية",
+      tagEn: "Cloud Backend Platform",
+      tierAr: "سحابة فورية",
+      tierEn: "Realtime Cloud",
+      archRoleAr: "إدارة المصادقة، قواعد البيانات اللحظية، والتخزين السحابي بسرعة وموثوقية.",
+      archRoleEn: "Realtime databases, cloud authentication, and serverless storage.",
+      subTags: ["Auth", "Realtime DB", "Cloud Storage", "APIs"],
+      renderLogo: (className = "h-6 w-6") => (
+        <svg viewBox="0 0 32 32" className={className} fill="none">
+          <path d="M17.5 4L7 18.5h8.2L14.5 28L25 13.5h-8.2L17.5 4z" fill="currentColor" fillOpacity="0.18" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+        </svg>
+      ),
+    };
+  }
 
   // 1. Next.js
   if (lower.includes("next")) {

@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import type { SkillItem } from "@/lib/db";
+import type { SkillItem } from "@/lib/types";
 import { getTechBrandProfile } from "@/components/TechBrandIcon";
+import { getSkillDisplayName } from "@/lib/skillMeta";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   CheckCircle2,
@@ -98,7 +99,7 @@ export function MarqueeSpotlightSkills({
         <div className="min-w-0 pe-1">
           <div className="flex items-center gap-2">
             <span className="font-bold text-sm tracking-tight truncate">
-              {sk.name}
+              {getSkillDisplayName(sk.name, lang)}
             </span>
             <span
               className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${
@@ -188,12 +189,11 @@ export function MarqueeSpotlightSkills({
                     </span>
                   </div>
                   <h3
-                    dir="ltr"
                     className={`text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight ${
                       lang === "ar" ? "text-right" : "text-left"
                     }`}
                   >
-                    {activeSkill.name}
+                    {getSkillDisplayName(activeSkill.name, lang)}
                   </h3>
                 </div>
               </div>
@@ -292,7 +292,9 @@ export function MarqueeSpotlightSkills({
                   >
                     {brand.renderLogo("h-4 w-4")}
                   </div>
-                  <span className="truncate text-xs font-bold">{sk.name}</span>
+                  <span className="truncate text-xs font-bold">
+                    {getSkillDisplayName(sk.name, lang)}
+                  </span>
                 </button>
               );
             })}
