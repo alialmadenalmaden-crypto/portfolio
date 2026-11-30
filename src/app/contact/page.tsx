@@ -17,7 +17,7 @@ export default function ContactPage() {
   const [errorMsg, setErrorMsg] = useState("");
   const [copied, setCopied] = useState(false);
 
-  const email = p?.email || "ali.mansour.dev@gmail.com";
+  const email = p?.email || "";
 
   const copyEmail = () => {
     navigator.clipboard?.writeText(email);

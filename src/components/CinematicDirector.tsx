@@ -15,9 +15,7 @@ export function CinematicDirector() {
     ? lang === "ar"
       ? data.profile.name_ar
       : data.profile.name_en
-    : lang === "ar"
-    ? "علي المنصور"
-    : "Ali Al-Mansour";
+    : "";
 
   // 1. Fast, smooth 1.4s Cinematic Opening Scene Counter
   useEffect(() => {

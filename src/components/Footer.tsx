@@ -14,9 +14,7 @@ export function Footer() {
     ? lang === "ar"
       ? p.name_ar
       : p.name_en
-    : lang === "ar"
-    ? "علي المنصور"
-    : "Ali Al-Mansour";
+    : "";
 
   const socials = getAllSocialLinks(p);
 

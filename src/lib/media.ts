@@ -16,9 +16,14 @@ export interface ResolvedSocialLink {
 
 export function resolveAvatarUrl(avatarUrl?: string | null): string {
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
-  const fallback = `${basePath}/images/hero-portrait.png?v=2`;
+  const fallback = `${basePath}/images/ali-logo.jpg`;
 
-  if (!avatarUrl || !avatarUrl.trim() || avatarUrl === "/developer-portrait.svg") {
+  if (
+    !avatarUrl ||
+    !avatarUrl.trim() ||
+    avatarUrl === "/developer-portrait.svg" ||
+    avatarUrl.includes("hero-portrait.png")
+  ) {
     return fallback;
   }
 

@@ -37,7 +37,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Language>("ar");
   const [theme, setThemeState] = useState<ThemeMode>("dark");
   const [accent, setAccentState] = useState<AccentTheme>("titanium");
-  const [data, setData] = useState<PortfolioBundle | null>(FALLBACK_PORTFOLIO_DATA);
+  const [data, setData] = useState<PortfolioBundle | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [activeCaseStudy, setActiveCaseStudy] = useState<ProjectItem | null>(null);
 
@@ -101,6 +101,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (res.ok) {
         const json = await res.json();
         setData(json);
+        try {
+          localStorage.setItem("portfolio_live_cache_v1", JSON.stringify(json));
+        } catch {
+          // Ignore quota errors
+        }
+        setLoading(false);
         return;
       }
     } catch {
@@ -108,9 +114,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
 
     try {
-      const localOverride = localStorage.getItem("luxury_portfolio_local_data");
-      if (localOverride) {
-        setData(JSON.parse(localOverride));
+      const cached = localStorage.getItem("portfolio_live_cache_v1");
+      if (cached) {
+        setData(JSON.parse(cached));
       } else {
         setData(FALLBACK_PORTFOLIO_DATA);
       }

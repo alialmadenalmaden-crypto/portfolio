@@ -56,27 +56,21 @@ export default function HomePage() {
     ? lang === "ar"
       ? p.name_ar
       : p.name_en
-    : lang === "ar"
-    ? "علي المنصور"
-    : "Ali Al-Mansour";
+    : "";
 
   const title = p
     ? lang === "ar"
       ? p.title_ar
       : p.title_en
-    : lang === "ar"
-    ? "مهندس برمجيات ومطور Full-Stack"
-    : "Full-Stack Software Engineer";
+    : "";
 
   const location = p
     ? lang === "ar"
       ? p.location_ar
       : p.location_en
-    : lang === "ar"
-    ? "الرياض / العمل عن بُعد"
-    : "Riyadh / Remote";
+    : "";
 
-  const email = p?.email || "ali.mansour.dev@gmail.com";
+  const email = p?.email || "";
 
   const handleCopyEmail = () => {
     navigator.clipboard?.writeText(email);

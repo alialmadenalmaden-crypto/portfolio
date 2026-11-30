@@ -46,13 +46,9 @@ export async function GET() {
 
       return NextResponse.json({
         profile: profiles?.[0] || FALLBACK_PORTFOLIO_DATA.profile,
-        skills: skills?.length ? skills : FALLBACK_PORTFOLIO_DATA.skills,
-        projects: normalizedProjects.length
-          ? normalizedProjects
-          : FALLBACK_PORTFOLIO_DATA.projects,
-        experiences: experiences?.length
-          ? experiences
-          : FALLBACK_PORTFOLIO_DATA.experiences,
+        skills: skills || [],
+        projects: normalizedProjects || [],
+        experiences: experiences || [],
       });
     }
 

@@ -4,7 +4,6 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useApp } from "@/context/AppContext";
-import { resolveAvatarUrl } from "@/lib/media";
 import { motion } from "framer-motion";
 import {
   Moon,
@@ -30,9 +29,7 @@ export function Navbar() {
     ? lang === "ar"
       ? data.profile.name_ar
       : data.profile.name_en
-    : lang === "ar"
-    ? "علي المنصور"
-    : "Ali Al-Mansour";
+    : "";
 
   const navItems = [
     { href: "/", labelAr: "الرئيسية", labelEn: "Home", icon: Home },
@@ -51,11 +48,11 @@ export function Navbar() {
             href="/"
             className="flex items-center gap-3 focus:outline-none group shrink-0"
           >
-            <div className="relative h-9 w-9 sm:h-10 sm:w-10 overflow-hidden rounded-full border border-slate-200 dark:border-white/15 bg-slate-900 shrink-0">
+            <div className="relative h-9 w-9 sm:h-10 sm:w-10 overflow-hidden rounded-full border border-slate-200 dark:border-white/15 bg-[#08080a] shrink-0">
               <img
-                src={resolveAvatarUrl(data?.profile?.avatar_url)}
-                alt={profileName}
-                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+                src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/images/ali-logo.jpg`}
+                alt={profileName || "ALI"}
+                className="h-full w-full object-cover scale-125 transition-transform duration-300 group-hover:scale-[1.32]"
               />
             </div>
             <div className="flex flex-col">

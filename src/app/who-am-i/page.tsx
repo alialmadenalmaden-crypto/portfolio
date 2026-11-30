@@ -16,17 +16,13 @@ export default function WhoAmIPage() {
     ? lang === "ar"
       ? p.name_ar
       : p.name_en
-    : lang === "ar"
-    ? "علي المنصور"
-    : "Ali Al-Mansour";
+    : "";
 
   const title = p
     ? lang === "ar"
       ? p.title_ar
       : p.title_en
-    : lang === "ar"
-    ? "مهندس برمجيات ومطور Full-Stack"
-    : "Full-Stack Software Engineer";
+    : "";
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-16">
