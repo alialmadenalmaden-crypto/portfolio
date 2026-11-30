@@ -22,10 +22,20 @@ import {
   Phone,
   Globe,
   Camera,
+  Lock,
+  LogOut,
+  Database,
 } from "lucide-react";
 
 export default function AdminDashboardPage() {
   const { lang, data, refreshData } = useApp();
+  const [authChecked, setAuthChecked] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [storageMode, setStorageMode] = useState<"supabase" | "local">("local");
+  const [passwordInput, setPasswordInput] = useState("");
+  const [authError, setAuthError] = useState("");
+  const [loggingIn, setLoggingIn] = useState(false);
+
   const [activeSection, setActiveSection] = useState<
     "profile" | "socials" | "projects" | "skills" | "messages"
   >("profile");
@@ -157,8 +167,66 @@ export default function AdminDashboardPage() {
   };
 
   useEffect(() => {
-    loadMessages();
+    const checkAuth = async () => {
+      try {
+        const res = await fetch("/api/admin-auth", { cache: "no-store" });
+        if (res.ok) {
+          const json = await res.json();
+          setAuthenticated(Boolean(json.authenticated));
+          setStorageMode(json.storage === "supabase" ? "supabase" : "local");
+        }
+      } catch {
+        setAuthenticated(false);
+      } finally {
+        setAuthChecked(true);
+      }
+    };
+    checkAuth();
   }, []);
+
+  useEffect(() => {
+    if (authenticated) {
+      loadMessages();
+    }
+  }, [authenticated]);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoggingIn(true);
+    setAuthError("");
+    try {
+      const res = await fetch("/api/admin-auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: passwordInput }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        setAuthenticated(true);
+        setStorageMode(json.storage === "supabase" ? "supabase" : "local");
+        setPasswordInput("");
+      } else {
+        setAuthError(
+          lang === "ar"
+            ? "كلمة المرور غير صحيحة، حاول مرة أخرى."
+            : "Incorrect password. Please try again."
+        );
+      }
+    } catch {
+      setAuthError(
+        lang === "ar"
+          ? "تعذر الاتصال بالخادم."
+          : "Could not reach authentication server."
+      );
+    } finally {
+      setLoggingIn(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await fetch("/api/admin-auth", { method: "DELETE" });
+    setAuthenticated(false);
+  };
 
   const showNotice = (msg: string) => {
     setToast(msg);
@@ -335,12 +403,95 @@ export default function AdminDashboardPage() {
   ] as const;
 
   const inputClass =
-    "w-full rounded-2xl border border-slate-200/90 bg-white/85 px-4 py-3 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-white";
+    "w-full rounded-2xl border border-slate-200/90 bg-white/85 px-4 py-3 text-sm text-slate-900 shadow-sm focus:border-slate-400 focus:outline-none dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-white";
+
+  if (!authChecked) {
+    return (
+      <div className="mx-auto max-w-md px-4 pt-20 pb-24 text-center">
+        <div className="cinema-card p-8">
+          <div className="mx-auto h-10 w-10 rounded-full border-2 border-slate-300 border-t-slate-900 dark:border-white/20 dark:border-t-white animate-spin" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!authenticated) {
+    return (
+      <div className="mx-auto max-w-md px-4 pt-16 pb-24">
+        <form onSubmit={handleLogin} className="cinema-card p-7 sm:p-9 space-y-6">
+          <div className="flex flex-col items-center text-center space-y-2">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-slate-100 text-slate-900 dark:border-white/15 dark:bg-white/10 dark:text-white">
+              <Lock className="h-5 w-5" />
+            </div>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+              {lang === "ar" ? "دخول لوحة التحكم" : "Admin Dashboard Login"}
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              {lang === "ar"
+                ? "أدخل كلمة المرور لإدارة محتوى موقعك وصورتك وروابطك."
+                : "Enter your password to manage your portfolio content."}
+            </p>
+          </div>
+
+          {authError && (
+            <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-3.5 text-center text-xs font-bold text-red-600 dark:text-red-300">
+              {authError}
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
+              {lang === "ar" ? "كلمة المرور" : "Password"}
+            </label>
+            <input
+              type="password"
+              required
+              autoFocus
+              dir="ltr"
+              value={passwordInput}
+              onChange={(e) => setPasswordInput(e.target.value)}
+              placeholder="••••••••"
+              className={inputClass}
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={loggingIn}
+            className="btn-cinema-primary w-full inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-bold disabled:opacity-60"
+          >
+            <Lock className="h-4 w-4" />
+            <span>
+              {loggingIn
+                ? lang === "ar"
+                  ? "جاري التحقق..."
+                  : "Signing in..."
+                : lang === "ar"
+                ? "دخول"
+                : "Sign In"}
+            </span>
+          </button>
+        </form>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-20">
       <div className="cinema-card p-6 sm:p-9 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
+          <div className="flex flex-wrap items-center gap-2 mb-1.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+              <Database className="h-3 w-3" />
+              {storageMode === "supabase"
+                ? lang === "ar"
+                  ? "متصل بـ Supabase (حفظ دائم للجميع)"
+                  : "Connected to Supabase (Live Sync)"
+                : lang === "ar"
+                ? "وضع محلي (SQLite)"
+                : "Local SQLite Mode"}
+            </span>
+          </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
             {lang === "ar"
               ? "لوحة التحكم الشاملة وإدارة الموقع"
@@ -348,17 +499,28 @@ export default function AdminDashboardPage() {
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
             {lang === "ar"
-              ? "تحكّم كامل في اسمك، أرقام التواصل، روابط المنصات، المشاريع، المهارات، والرسائل."
-              : "Manage your identity, phone numbers, social accounts, projects, skills, and messages."}
+              ? "تحكّم كامل في اسمك، صورتك، نصوصك، أرقام التواصل، روابط المنصات، المشاريع، المهارات، والرسائل."
+              : "Manage your identity, photo, bio, phone numbers, social accounts, projects, skills, and messages."}
           </p>
         </div>
 
-        {toast && (
-          <div className="inline-flex items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-300">
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
-            <span>{toast}</span>
-          </div>
-        )}
+        <div className="flex items-center gap-2.5">
+          {toast && (
+            <div className="inline-flex items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-300">
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              <span>{toast}</span>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            <span>{lang === "ar" ? "خروج" : "Logout"}</span>
+          </button>
+        </div>
       </div>
 
       {/* Navigation Tabs */}
@@ -559,6 +721,96 @@ export default function AdminDashboardPage() {
                 value={profileForm.badge_text}
                 onChange={(e) =>
                   setProfileForm({ ...profileForm, badge_text: e.target.value })
+                }
+                className={inputClass}
+              />
+            </div>
+          </div>
+
+          {/* Editable Headline & Bio Paragraphs */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2 border-t border-slate-200/70 dark:border-white/[0.08]">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
+                {lang === "ar" ? "العنوان الرئيسي في الصفحة الأولى (عربي)" : "Hero Headline (Arabic)"}
+              </label>
+              <textarea
+                rows={2}
+                value={profileForm.headline_ar || ""}
+                onChange={(e) =>
+                  setProfileForm({ ...profileForm, headline_ar: e.target.value })
+                }
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
+                {lang === "ar" ? "العنوان الرئيسي (إنجليزي)" : "Hero Headline (English)"}
+              </label>
+              <textarea
+                rows={2}
+                dir="ltr"
+                value={profileForm.headline_en || ""}
+                onChange={(e) =>
+                  setProfileForm({ ...profileForm, headline_en: e.target.value })
+                }
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
+                {lang === "ar" ? "النبذة التعريفية الأولى (عربي)" : "Bio Paragraph 1 (Arabic)"}
+              </label>
+              <textarea
+                rows={3}
+                value={profileForm.bio_p1_ar || ""}
+                onChange={(e) =>
+                  setProfileForm({ ...profileForm, bio_p1_ar: e.target.value })
+                }
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
+                {lang === "ar" ? "النبذة التعريفية الأولى (إنجليزي)" : "Bio Paragraph 1 (English)"}
+              </label>
+              <textarea
+                rows={3}
+                dir="ltr"
+                value={profileForm.bio_p1_en || ""}
+                onChange={(e) =>
+                  setProfileForm({ ...profileForm, bio_p1_en: e.target.value })
+                }
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
+                {lang === "ar" ? "النبذة التفصيلية الثانية في صفحة من أنا (عربي)" : "Bio Paragraph 2 (Arabic)"}
+              </label>
+              <textarea
+                rows={3}
+                value={profileForm.bio_p2_ar || ""}
+                onChange={(e) =>
+                  setProfileForm({ ...profileForm, bio_p2_ar: e.target.value })
+                }
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
+                {lang === "ar" ? "النبذة التفصيلية الثانية (إنجليزي)" : "Bio Paragraph 2 (English)"}
+              </label>
+              <textarea
+                rows={3}
+                dir="ltr"
+                value={profileForm.bio_p2_en || ""}
+                onChange={(e) =>
+                  setProfileForm({ ...profileForm, bio_p2_en: e.target.value })
                 }
                 className={inputClass}
               />

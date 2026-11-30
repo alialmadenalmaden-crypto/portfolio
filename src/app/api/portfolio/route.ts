@@ -1,15 +1,79 @@
 import { NextResponse } from "next/server";
-import { getDb, ProfileData, SkillItem, ProjectItem, ExperienceItem } from "@/lib/db";
+import type {
+  ProfileData,
+  SkillItem,
+  ProjectItem,
+  ExperienceItem,
+} from "@/lib/db";
+import { FALLBACK_PORTFOLIO_DATA } from "@/lib/staticFallback";
+import { isSupabaseConfigured, supabaseRequest } from "@/lib/supabase";
+import { isAdminAuthenticated } from "@/lib/adminAuth";
 
 export const dynamic = "force-dynamic";
 
+function normalizeProjectTags(tags: unknown): string {
+  if (Array.isArray(tags)) return JSON.stringify(tags);
+  if (typeof tags === "string") {
+    const trimmed = tags.trim();
+    if (trimmed.startsWith("[")) return trimmed;
+    return JSON.stringify(
+      trimmed
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+    );
+  }
+  return "[]";
+}
+
 export async function GET() {
   try {
+    if (isSupabaseConfigured()) {
+      const [profiles, skills, projects, experiences] = await Promise.all([
+        supabaseRequest<ProfileData[]>("profile?id=eq.1&select=*"),
+        supabaseRequest<SkillItem[]>("skills?select=*&order=id.asc"),
+        supabaseRequest<ProjectItem[]>("projects?select=*&order=id.asc"),
+        supabaseRequest<ExperienceItem[]>("experiences?select=*&order=id.asc"),
+      ]);
+
+      const normalizedProjects = (projects || []).map((pr) => ({
+        ...pr,
+        tags:
+          typeof pr.tags === "string"
+            ? pr.tags
+            : JSON.stringify(pr.tags || []),
+      }));
+
+      return NextResponse.json({
+        profile: profiles?.[0] || FALLBACK_PORTFOLIO_DATA.profile,
+        skills: skills?.length ? skills : FALLBACK_PORTFOLIO_DATA.skills,
+        projects: normalizedProjects.length
+          ? normalizedProjects
+          : FALLBACK_PORTFOLIO_DATA.projects,
+        experiences: experiences?.length
+          ? experiences
+          : FALLBACK_PORTFOLIO_DATA.experiences,
+      });
+    }
+
+    if (process.env.VERCEL) {
+      return NextResponse.json(FALLBACK_PORTFOLIO_DATA);
+    }
+
+    const { getDb } = await import("@/lib/db");
     const db = getDb();
-    const profile = db.prepare("SELECT * FROM profile WHERE id = 1").get() as unknown as ProfileData;
-    const skills = db.prepare("SELECT * FROM skills ORDER BY id ASC").all() as unknown as SkillItem[];
-    const projects = db.prepare("SELECT * FROM projects ORDER BY id ASC").all() as unknown as ProjectItem[];
-    const experiences = db.prepare("SELECT * FROM experiences ORDER BY id ASC").all() as unknown as ExperienceItem[];
+    const profile = db
+      .prepare("SELECT * FROM profile WHERE id = 1")
+      .get() as unknown as ProfileData;
+    const skills = db
+      .prepare("SELECT * FROM skills ORDER BY id ASC")
+      .all() as unknown as SkillItem[];
+    const projects = db
+      .prepare("SELECT * FROM projects ORDER BY id ASC")
+      .all() as unknown as ProjectItem[];
+    const experiences = db
+      .prepare("SELECT * FROM experiences ORDER BY id ASC")
+      .all() as unknown as ExperienceItem[];
 
     return NextResponse.json({
       profile,
@@ -19,13 +83,126 @@ export async function GET() {
     });
   } catch (error) {
     console.error("Error fetching portfolio data:", error);
-    return NextResponse.json({ error: "Failed to load portfolio data" }, { status: 500 });
+    return NextResponse.json(FALLBACK_PORTFOLIO_DATA);
   }
 }
 
 export async function PUT(request: Request) {
   try {
+    const authed = await isAdminAuthenticated();
+    if (!authed) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const body = await request.json();
+
+    if (isSupabaseConfigured()) {
+      if (body.type === "update_profile") {
+        const p = body.profile;
+        await supabaseRequest("profile?id=eq.1", {
+          method: "PATCH",
+          body: {
+            name_ar: p.name_ar || "",
+            name_en: p.name_en || "",
+            title_ar: p.title_ar || "",
+            title_en: p.title_en || "",
+            badge_text: p.badge_text || "",
+            headline_ar: p.headline_ar || "",
+            headline_en: p.headline_en || "",
+            bio_p1_ar: p.bio_p1_ar || "",
+            bio_p1_en: p.bio_p1_en || "",
+            bio_p2_ar: p.bio_p2_ar || "",
+            bio_p2_en: p.bio_p2_en || "",
+            avatar_url: p.avatar_url || "/images/hero-portrait.png?v=2",
+            projects_count: Number(p.projects_count) || 0,
+            years_experience: Number(p.years_experience) || 0,
+            clients_count: Number(p.clients_count) || 0,
+            commits_count: Number(p.commits_count) || 0,
+            location_ar: p.location_ar || "",
+            location_en: p.location_en || "",
+            email: p.email || "",
+            phone: p.phone || "",
+            github_url: p.github_url || "",
+            linkedin_url: p.linkedin_url || "",
+            whatsapp_url: p.whatsapp_url || "",
+            telegram_url: p.telegram_url || "",
+            instagram_url: p.instagram_url || "",
+            facebook_url: p.facebook_url || "",
+            custom_socials: p.custom_socials || "[]",
+            available_for_work: p.available_for_work ? 1 : 0,
+          },
+          prefer: "return=minimal",
+        });
+        return NextResponse.json({ ok: true });
+      }
+
+      if (body.type === "add_project") {
+        const pr = body.project;
+        const parsedTags = JSON.parse(normalizeProjectTags(pr.tags));
+        await supabaseRequest("projects", {
+          method: "POST",
+          body: {
+            title_ar: pr.title_ar,
+            title_en: pr.title_en,
+            summary_ar: pr.summary_ar,
+            summary_en: pr.summary_en,
+            category: pr.category || "Full-Stack",
+            tags: parsedTags,
+            image_url: pr.image_url || "project-erp",
+            live_url: pr.live_url || "https://example.com",
+            github_url: pr.github_url || "https://github.com",
+            metrics_ar: pr.metrics_ar || "أداء عالٍ ومعمارية نظيفة",
+            metrics_en: pr.metrics_en || "High performance & clean architecture",
+            featured: 1,
+            year: pr.year || "2026",
+          },
+          prefer: "return=minimal",
+        });
+        return NextResponse.json({ ok: true });
+      }
+
+      if (body.type === "delete_project") {
+        await supabaseRequest(`projects?id=eq.${Number(body.id)}`, {
+          method: "DELETE",
+        });
+        return NextResponse.json({ ok: true });
+      }
+
+      if (body.type === "add_skill") {
+        const sk = body.skill;
+        await supabaseRequest("skills", {
+          method: "POST",
+          body: {
+            category: sk.category || "frontend",
+            name: sk.name,
+            level: Number(sk.level) || 90,
+            description_ar: sk.description_ar || "",
+            description_en: sk.description_en || "",
+            featured: 1,
+          },
+          prefer: "return=minimal",
+        });
+        return NextResponse.json({ ok: true });
+      }
+
+      if (body.type === "delete_skill") {
+        await supabaseRequest(`skills?id=eq.${Number(body.id)}`, {
+          method: "DELETE",
+        });
+        return NextResponse.json({ ok: true });
+      }
+
+      return NextResponse.json({ error: "Unknown action type" }, { status: 400 });
+    }
+
+    if (process.env.VERCEL) {
+      return NextResponse.json(
+        { error: "Supabase environment variables are not configured yet" },
+        { status: 503 }
+      );
+    }
+
+    const { getDb } = await import("@/lib/db");
     const db = getDb();
 
     if (body.type === "update_profile") {
@@ -63,7 +240,7 @@ export async function PUT(request: Request) {
         pr.summary_ar,
         pr.summary_en,
         pr.category || "Full-Stack",
-        JSON.stringify(Array.isArray(pr.tags) ? pr.tags : pr.tags.split(",").map((s: string) => s.trim()).filter(Boolean)),
+        normalizeProjectTags(pr.tags),
         pr.image_url || "project-erp",
         pr.live_url || "https://example.com",
         pr.github_url || "https://github.com",
@@ -103,6 +280,9 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "Unknown action type" }, { status: 400 });
   } catch (error) {
     console.error("Error updating portfolio:", error);
-    return NextResponse.json({ error: "Failed to update portfolio data" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to update portfolio data" },
+      { status: 500 }
+    );
   }
 }

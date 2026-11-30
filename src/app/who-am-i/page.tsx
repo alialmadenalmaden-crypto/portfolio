@@ -74,14 +74,18 @@ export default function WhoAmIPage() {
 
             <p className="text-base sm:text-lg font-medium text-slate-800 dark:text-slate-100 leading-[1.8]">
               {lang === "ar"
-                ? "أتعامل مع تطوير البرمجيات كصناعة هندسية متكاملة تجمع بين دقة الأنظمة الخلفية وسلاسة التجربة البصرية."
-                : "I approach software development as a complete engineering craft uniting resilient backend systems with refined user experiences."}
+                ? p?.bio_p1_ar ||
+                  "أتعامل مع تطوير البرمجيات كصناعة هندسية متكاملة تجمع بين دقة الأنظمة الخلفية وسلاسة التجربة البصرية."
+                : p?.bio_p1_en ||
+                  "I approach software development as a complete engineering craft uniting resilient backend systems with refined user experiences."}
             </p>
 
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300/90 leading-[1.9]">
               {lang === "ar"
-                ? "مع التركيز على بناء منصات ويب قوية وقابلة للصيانة، أتبع نهجاً منهجياً في حل التحديات التقنية عبر دورة التطوير الكاملة — من تصميم قواعد البيانات والـ APIs إلى بناء الواجهات والنشر السحابي."
-                : "Focused on building resilient, maintainable web platforms across the full development lifecycle—from database modeling and APIs to interfaces and cloud deployment."}
+                ? p?.bio_p2_ar ||
+                  "مع التركيز على بناء منصات ويب قوية وقابلة للصيانة، أتبع نهجاً منهجياً في حل التحديات التقنية عبر دورة التطوير الكاملة — من تصميم قواعد البيانات والـ APIs إلى بناء الواجهات والنشر السحابي."
+                : p?.bio_p2_en ||
+                  "Focused on building resilient, maintainable web platforms across the full development lifecycle—from database modeling and APIs to interfaces and cloud deployment."}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">

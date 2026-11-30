@@ -140,8 +140,10 @@ export default function HomePage() {
                 as="h1"
                 text={
                   lang === "ar"
-                    ? "أُصمّم وأبني منصات ويب متكاملة تجمع بين قوة المعمارية البرمجية وفخامة التجربة البصرية."
-                    : "Architecting full-stack digital platforms where resilient engineering meets cinematic craft."
+                    ? p?.headline_ar ||
+                      "أُصمّم وأبني منصات ويب متكاملة تجمع بين قوة المعمارية البرمجية وفخامة التجربة البصرية."
+                    : p?.headline_en ||
+                      "Architecting full-stack digital platforms where resilient engineering meets cinematic craft."
                 }
                 className="text-3xl sm:text-4xl lg:text-[45px] font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.48] sm:leading-[1.42]"
               />
@@ -154,8 +156,10 @@ export default function HomePage() {
               className="text-base sm:text-lg text-slate-600 dark:text-slate-300/90 leading-[1.9] max-w-2xl"
             >
               {lang === "ar"
-                ? "أعمل على تطوير الأنظمة وتطبيقات الويب من الفكرة إلى الإطلاق — من تصميم قواعد البيانات والـ APIs الآمنة إلى بناء واجهات عصرية سريعة الاستجابة على كافة الأجهزة."
-                : "From relational database architecture and secure APIs to responsive, fluid interfaces across mobile, tablet, and desktop."}
+                ? p?.bio_p1_ar ||
+                  "أعمل على تطوير الأنظمة وتطبيقات الويب من الفكرة إلى الإطلاق — من تصميم قواعد البيانات والـ APIs الآمنة إلى بناء واجهات عصرية سريعة الاستجابة على كافة الأجهزة."
+                : p?.bio_p1_en ||
+                  "From relational database architecture and secure APIs to responsive, fluid interfaces across mobile, tablet, and desktop."}
             </motion.p>
 
             {/* Primary Actions + Smart Command Palette Trigger */}
