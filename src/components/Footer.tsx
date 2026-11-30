@@ -3,7 +3,8 @@
 import React from "react";
 import Link from "next/link";
 import { useApp } from "@/context/AppContext";
-import { Github, Linkedin, Send, MessageCircle } from "lucide-react";
+import { getAllSocialLinks } from "@/lib/media";
+import { SocialPlatformIcon } from "@/components/SocialPlatformIcon";
 
 export function Footer() {
   const { lang, data } = useApp();
@@ -17,12 +18,7 @@ export function Footer() {
     ? "علي المنصور"
     : "Ali Al-Mansour";
 
-  const socials = [
-    { label: "GitHub", href: p?.github_url || "https://github.com", icon: Github },
-    { label: "LinkedIn", href: p?.linkedin_url || "https://linkedin.com", icon: Linkedin },
-    { label: "WhatsApp", href: p?.whatsapp_url || "https://wa.me", icon: MessageCircle },
-    { label: "Telegram", href: p?.telegram_url || "https://t.me", icon: Send },
-  ];
+  const socials = getAllSocialLinks(p);
 
   return (
     <footer className="mt-24 pb-24 md:pb-12 mx-auto w-full max-w-6xl px-4 sm:px-6">
@@ -40,22 +36,20 @@ export function Footer() {
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
-          {socials.map((s) => {
-            const Icon = s.icon;
-            return (
-              <a
-                key={s.label}
-                href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={s.label}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200/80 bg-white/80 text-slate-700 transition hover:-translate-y-0.5 hover:text-slate-950 dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/[0.12]"
-              >
-                <Icon className="h-4 w-4" />
-              </a>
-            );
-          })}
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          {socials.map((s) => (
+            <a
+              key={s.id}
+              href={s.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={s.label}
+              title={s.label}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200/80 bg-white/80 text-slate-700 transition hover:-translate-y-0.5 hover:text-slate-950 dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/[0.12]"
+            >
+              <SocialPlatformIcon platform={s.platform} className="h-4 w-4" />
+            </a>
+          ))}
         </div>
 
         <div className="flex items-center gap-5 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">

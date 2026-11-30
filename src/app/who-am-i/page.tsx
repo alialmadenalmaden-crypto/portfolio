@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useApp } from "@/context/AppContext";
+import { resolveAvatarUrl } from "@/lib/media";
 import { AnimatedCounter } from "@/components/AnimatedCounter";
 import { motion } from "framer-motion";
 import { Briefcase, CheckCircle2 } from "lucide-react";
@@ -43,7 +44,7 @@ export default function WhoAmIPage() {
               <div className="relative rounded-[28px] border border-slate-200/90 bg-white/90 p-3 shadow-2xl dark:border-white/[0.12] dark:bg-[#0d1220]/90">
                 <div className="relative aspect-[3/3.7] w-full overflow-hidden rounded-[20px] bg-slate-950">
                   <img
-                    src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/images/hero-portrait.png?v=2`}
+                    src={resolveAvatarUrl(p?.avatar_url)}
                     alt={name}
                     className="h-full w-full object-cover object-top"
                   />

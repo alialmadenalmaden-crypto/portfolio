@@ -37,6 +37,7 @@ export interface ProfileData {
   telegram_url: string;
   instagram_url: string;
   facebook_url: string;
+  custom_socials?: string;
   cv_url: string;
   available_for_work: number;
 }
@@ -126,6 +127,7 @@ export function getDb(): DatabaseSync {
       telegram_url TEXT NOT NULL,
       instagram_url TEXT NOT NULL,
       facebook_url TEXT NOT NULL,
+      custom_socials TEXT NOT NULL DEFAULT '[]',
       cv_url TEXT NOT NULL,
       available_for_work INTEGER NOT NULL DEFAULT 1
     );
@@ -180,6 +182,13 @@ export function getDb(): DatabaseSync {
     );
   `);
 
+  // Ensure custom_socials column exists for previously created local DBs
+  try {
+    db.exec("ALTER TABLE profile ADD COLUMN custom_socials TEXT NOT NULL DEFAULT '[]'");
+  } catch {
+    // Column already exists
+  }
+
   // Seed default data if empty
   const existingProfile = db.prepare("SELECT id FROM profile WHERE id = 1").get();
   if (!existingProfile) {
@@ -203,7 +212,7 @@ export function getDb(): DatabaseSync {
         'As a Full-Stack Engineer, I bridge fluid user interfaces with resilient backend infrastructure—from relational database modeling and secure APIs to responsive multi-device web experiences.',
         'أركز دائماً على تقليل الديون التقنية عبر كتابة كود واضح، مقروء، ومقسم إلى وحدات مستقلة يسهل على أي فريق تطويرها وتوسيعها بثقة.',
         'I prioritize eliminating technical debt early through modular boundaries, clean type-safe code, and sub-second system performance.',
-        '/developer-portrait.svg',
+        '/images/hero-portrait.png?v=2',
         16,
         4,
         11,

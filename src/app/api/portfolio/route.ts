@@ -34,19 +34,20 @@ export async function PUT(request: Request) {
         UPDATE profile SET
           name_ar = ?, name_en = ?, title_ar = ?, title_en = ?, badge_text = ?,
           headline_ar = ?, headline_en = ?, bio_p1_ar = ?, bio_p1_en = ?, bio_p2_ar = ?, bio_p2_en = ?,
-          projects_count = ?, years_experience = ?, clients_count = ?, commits_count = ?,
+          avatar_url = ?, projects_count = ?, years_experience = ?, clients_count = ?, commits_count = ?,
           location_ar = ?, location_en = ?, email = ?, phone = ?,
           github_url = ?, linkedin_url = ?, whatsapp_url = ?, telegram_url = ?,
-          instagram_url = ?, facebook_url = ?, available_for_work = ?
+          instagram_url = ?, facebook_url = ?, custom_socials = ?, available_for_work = ?
         WHERE id = 1
       `).run(
         p.name_ar, p.name_en, p.title_ar, p.title_en, p.badge_text,
         p.headline_ar, p.headline_en, p.bio_p1_ar, p.bio_p1_en, p.bio_p2_ar, p.bio_p2_en,
+        p.avatar_url || "/images/hero-portrait.png?v=2",
         Number(p.projects_count) || 0, Number(p.years_experience) || 0,
         Number(p.clients_count) || 0, Number(p.commits_count) || 0,
         p.location_ar, p.location_en, p.email, p.phone,
-        p.github_url, p.linkedin_url, p.whatsapp_url, p.telegram_url,
-        p.instagram_url, p.facebook_url, p.available_for_work ? 1 : 0
+        p.github_url || "", p.linkedin_url || "", p.whatsapp_url || "", p.telegram_url || "",
+        p.instagram_url || "", p.facebook_url || "", p.custom_socials || "[]", p.available_for_work ? 1 : 0
       );
       return NextResponse.json({ ok: true });
     }

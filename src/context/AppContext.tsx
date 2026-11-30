@@ -101,9 +101,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (res.ok) {
         const json = await res.json();
         setData(json);
+        return;
       }
-    } catch (err) {
-      console.error("Using static fallback portfolio data:", err);
+    } catch {
+      // Static hosting fallback below
+    }
+
+    try {
+      const localOverride = localStorage.getItem("luxury_portfolio_local_data");
+      if (localOverride) {
+        setData(JSON.parse(localOverride));
+      } else {
+        setData(FALLBACK_PORTFOLIO_DATA);
+      }
+    } catch {
       setData(FALLBACK_PORTFOLIO_DATA);
     } finally {
       setLoading(false);

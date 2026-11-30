@@ -19,7 +19,7 @@ export const FALLBACK_PORTFOLIO_DATA: {
     "bio_p1_en": "As a Full-Stack Engineer, I bridge fluid user interfaces with resilient backend infrastructure—from relational database modeling and secure APIs to responsive multi-device web experiences.",
     "bio_p2_ar": "أركز دائماً على تقليل الديون التقنية عبر كتابة كود واضح، مقروء، ومقسم إلى وحدات مستقلة يسهل على أي فريق تطويرها وتوسيعها بثقة.",
     "bio_p2_en": "I prioritize eliminating technical debt early through modular boundaries, clean type-safe code, and sub-second system performance.",
-    "avatar_url": "/developer-portrait.svg",
+    "avatar_url": "/images/hero-portrait.png?v=2",
     "projects_count": 16,
     "years_experience": 4,
     "clients_count": 11,
@@ -34,6 +34,7 @@ export const FALLBACK_PORTFOLIO_DATA: {
     "telegram_url": "https://t.me/alimansour_dev",
     "instagram_url": "https://instagram.com",
     "facebook_url": "https://facebook.com",
+    "custom_socials": "[]",
     "cv_url": "#cv-download",
     "available_for_work": 1
   },

@@ -4,6 +4,12 @@ import React, { useEffect, useState } from "react";
 import { useApp } from "@/context/AppContext";
 import type { ContactMessage, ProfileData } from "@/lib/db";
 import {
+  resolveAvatarUrl,
+  parseCustomSocials,
+  type CustomSocialItem,
+} from "@/lib/media";
+import { SocialPlatformIcon } from "@/components/SocialPlatformIcon";
+import {
   User,
   FolderGit2,
   Cpu,
@@ -15,6 +21,7 @@ import {
   Share2,
   Phone,
   Globe,
+  Camera,
 } from "lucide-react";
 
 export default function AdminDashboardPage() {
@@ -51,6 +58,86 @@ export default function AdminDashboardPage() {
     description_en: "",
   });
 
+  const [newSocial, setNewSocial] = useState({
+    platform: "x",
+    label: "",
+    url: "",
+  });
+
+  const customSocials: CustomSocialItem[] = parseCustomSocials(
+    profileForm?.custom_socials
+  );
+
+  const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !profileForm) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const maxSize = 480;
+        let { width, height } = img;
+        if (width > height && width > maxSize) {
+          height = Math.round((height * maxSize) / width);
+          width = maxSize;
+        } else if (height > maxSize) {
+          width = Math.round((width * maxSize) / height);
+          height = maxSize;
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressed = canvas.toDataURL("image/jpeg", 0.85);
+          setProfileForm((prev) => (prev ? { ...prev, avatar_url: compressed } : prev));
+        }
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleAddCustomSocial = () => {
+    if (!profileForm || !newSocial.url.trim()) return;
+    const platformLabels: Record<string, string> = {
+      x: "X / Twitter",
+      youtube: "YouTube",
+      tiktok: "TikTok",
+      snapchat: "Snapchat",
+      instagram: "Instagram",
+      facebook: "Facebook",
+      github: "GitHub",
+      linkedin: "LinkedIn",
+      whatsapp: "WhatsApp",
+      telegram: "Telegram",
+      website: "Website",
+    };
+    const nextItem: CustomSocialItem = {
+      id: `custom-${Date.now()}`,
+      platform: newSocial.platform,
+      label: newSocial.label.trim() || platformLabels[newSocial.platform] || "Social",
+      url: newSocial.url.trim(),
+    };
+    const updated = [...customSocials, nextItem];
+    setProfileForm({
+      ...profileForm,
+      custom_socials: JSON.stringify(updated),
+    });
+    setNewSocial({ platform: "x", label: "", url: "" });
+  };
+
+  const handleRemoveCustomSocial = (id: string) => {
+    if (!profileForm) return;
+    const updated = customSocials.filter((s) => s.id !== id);
+    setProfileForm({
+      ...profileForm,
+      custom_socials: JSON.stringify(updated),
+    });
+  };
+
   useEffect(() => {
     if (data?.profile) {
       setProfileForm({ ...data.profile });
@@ -83,22 +170,37 @@ export default function AdminDashboardPage() {
     if (!profileForm) return;
     setSaving(true);
     try {
-      const res = await fetch("/api/portfolio", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type: "update_profile",
-          profile: profileForm,
-        }),
-      });
-      if (res.ok) {
-        await refreshData();
-        showNotice(
-          lang === "ar"
-            ? "تم حفظ جميع البيانات وأرقام التواصل والحسابات بنجاح!"
-            : "Profile, contact numbers, and social links saved!"
+      let savedViaApi = false;
+      try {
+        const res = await fetch("/api/portfolio", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type: "update_profile",
+            profile: profileForm,
+          }),
+        });
+        if (res.ok) {
+          savedViaApi = true;
+        }
+      } catch {
+        // Static hosting fallback below
+      }
+
+      if (!savedViaApi && data) {
+        const updatedBundle = { ...data, profile: profileForm };
+        localStorage.setItem(
+          "luxury_portfolio_local_data",
+          JSON.stringify(updatedBundle)
         );
       }
+
+      await refreshData();
+      showNotice(
+        lang === "ar"
+          ? "تم حفظ الاسم والصورة وروابط التواصل بنجاح!"
+          : "Profile, photo, and social links saved!"
+      );
     } finally {
       setSaving(false);
     }
@@ -287,6 +389,54 @@ export default function AdminDashboardPage() {
           onSubmit={handleSaveProfile}
           className="cinema-card p-6 sm:p-9 space-y-6"
         >
+          {/* Profile Photo Uploader & Preview */}
+          <div className="flex flex-col sm:flex-row items-center gap-5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 sm:p-5 dark:border-white/[0.08] dark:bg-white/[0.03]">
+            <div className="relative h-20 w-20 overflow-hidden rounded-full border-2 border-slate-300 dark:border-white/20 bg-slate-900 shrink-0 shadow-lg">
+              <img
+                src={resolveAvatarUrl(profileForm.avatar_url)}
+                alt={profileForm.name_ar}
+                className="h-full w-full object-cover object-top"
+              />
+            </div>
+
+            <div className="flex-1 w-full space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    {lang === "ar" ? "الصورة الشخصية للموقع" : "Portfolio Profile Photo"}
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {lang === "ar"
+                      ? "تتحدث فوراً في الشريط العلوي، الصفحة الرئيسية، وصفحة من أنا."
+                      : "Updates instantly in Navbar, Hero, and About Me."}
+                  </p>
+                </div>
+
+                <label className="cursor-pointer inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-800 shadow-sm transition hover:bg-slate-100 dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/15">
+                  <Camera className="h-3.5 w-3.5" />
+                  <span>{lang === "ar" ? "رفع صورة من جهازك" : "Upload Photo"}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleAvatarUpload}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+
+              <input
+                type="text"
+                dir="ltr"
+                value={profileForm.avatar_url || ""}
+                onChange={(e) =>
+                  setProfileForm({ ...profileForm, avatar_url: e.target.value })
+                }
+                placeholder="https://... or /images/hero-portrait.png"
+                className={inputClass}
+              />
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
@@ -611,6 +761,107 @@ export default function AdminDashboardPage() {
                   className={inputClass}
                 />
               </div>
+            </div>
+
+            {/* Add Additional Custom Social Platforms -> Auto-shown in Footer & Hero */}
+            <div className="mt-6 pt-5 border-t border-slate-200/70 dark:border-white/[0.08] space-y-4">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  {lang === "ar"
+                    ? "إضافة مواقع تواصل اجتماعي إضافية (تظهر تلقائياً في الشريط السفلي)"
+                    : "Add Extra Social Platforms (Auto-shown in Footer & Hero)"}
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  {lang === "ar"
+                    ? "اختر المنصة وأضف الرابط ثم اضغط «إضافة»، وبعدها اضغط «حفظ» بالأسفل."
+                    : "Pick a platform, paste the URL, click Add, then click Save below."}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                <select
+                  value={newSocial.platform}
+                  onChange={(e) =>
+                    setNewSocial({ ...newSocial, platform: e.target.value })
+                  }
+                  className={`${inputClass} sm:col-span-3`}
+                >
+                  <option value="x">X / Twitter</option>
+                  <option value="youtube">YouTube</option>
+                  <option value="tiktok">TikTok</option>
+                  <option value="snapchat">Snapchat</option>
+                  <option value="instagram">Instagram</option>
+                  <option value="facebook">Facebook</option>
+                  <option value="whatsapp">WhatsApp</option>
+                  <option value="telegram">Telegram</option>
+                  <option value="linkedin">LinkedIn</option>
+                  <option value="github">GitHub</option>
+                  <option value="website">موقع إلكتروني / Website</option>
+                </select>
+
+                <input
+                  type="text"
+                  placeholder={lang === "ar" ? "اسم المنصة (اختياري)" : "Label (optional)"}
+                  value={newSocial.label}
+                  onChange={(e) =>
+                    setNewSocial({ ...newSocial, label: e.target.value })
+                  }
+                  className={`${inputClass} sm:col-span-3`}
+                />
+
+                <input
+                  type="url"
+                  dir="ltr"
+                  placeholder="https://..."
+                  value={newSocial.url}
+                  onChange={(e) =>
+                    setNewSocial({ ...newSocial, url: e.target.value })
+                  }
+                  className={`${inputClass} sm:col-span-4`}
+                />
+
+                <button
+                  type="button"
+                  onClick={handleAddCustomSocial}
+                  className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-2xl bg-slate-900 px-4 py-3 text-xs font-bold text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>{lang === "ar" ? "إضافة" : "Add"}</span>
+                </button>
+              </div>
+
+              {customSocials.length > 0 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  {customSocials.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/80 px-4 py-3 dark:border-white/[0.08] dark:bg-white/[0.03]"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-white shrink-0">
+                          <SocialPlatformIcon platform={item.platform} className="h-4 w-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                            {item.label}
+                          </p>
+                          <p dir="ltr" className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
+                            {item.url}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveCustomSocial(item.id)}
+                        className="rounded-xl border border-red-500/20 bg-red-500/10 p-2 text-red-500 hover:bg-red-500/20 shrink-0"
+                        title={lang === "ar" ? "حذف" : "Remove"}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 

@@ -11,16 +11,16 @@ import { ConnectedTechTree } from "@/components/ConnectedTechTree";
 import { Tilt3DCard } from "@/components/Tilt3DCard";
 import { KineticHeading } from "@/components/KineticHeading";
 import { ScrollCameraSection } from "@/components/ScrollCameraSection";
+import { VisitorCounterCard } from "@/components/VisitorCounterCard";
+import { SocialPlatformIcon } from "@/components/SocialPlatformIcon";
+import { resolveAvatarUrl, getAllSocialLinks } from "@/lib/media";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
   Copy,
   Check,
-  Github,
-  Linkedin,
   Send,
-  MessageCircle,
   MapPin,
   Sparkles,
   Layers,
@@ -205,27 +205,20 @@ export default function HomePage() {
                 )}
               </div>
 
-              <div className="flex items-center gap-2.5">
-                {[
-                  { icon: Github, href: p?.github_url || "https://github.com", label: "GitHub" },
-                  { icon: Linkedin, href: p?.linkedin_url || "https://linkedin.com", label: "LinkedIn" },
-                  { icon: Send, href: p?.telegram_url || "https://t.me", label: "Telegram" },
-                  { icon: MessageCircle, href: p?.whatsapp_url || "https://wa.me", label: "WhatsApp" },
-                ].map((s) => {
-                  const Icon = s.icon;
-                  return (
-                    <a
-                      key={s.label}
-                      href={s.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={s.label}
-                      className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200/80 bg-white/80 text-slate-700 transition hover:-translate-y-0.5 hover:text-slate-950 dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/[0.12]"
-                    >
-                      <Icon className="h-4 w-4" />
-                    </a>
-                  );
-                })}
+              <div className="flex flex-wrap items-center gap-2.5">
+                {getAllSocialLinks(p).map((s) => (
+                  <a
+                    key={s.id}
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={s.label}
+                    title={s.label}
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200/80 bg-white/80 text-slate-700 transition hover:-translate-y-0.5 hover:text-slate-950 dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/[0.12]"
+                  >
+                    <SocialPlatformIcon platform={s.platform} className="h-4 w-4" />
+                  </a>
+                ))}
               </div>
             </div>
           </div>
@@ -242,7 +235,7 @@ export default function HomePage() {
                 <div className="relative rounded-[30px] border border-slate-200/90 bg-white/90 p-3 shadow-2xl dark:border-white/[0.14] dark:bg-[#0d1220]/90">
                   <div className="relative aspect-[3/3.7] w-full overflow-hidden rounded-[22px] bg-slate-950">
                     <img
-                      src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/images/hero-portrait.png?v=2`}
+                      src={resolveAvatarUrl(p?.avatar_url)}
                       alt={name}
                       className="h-full w-full object-cover object-top transition-transform duration-700 hover:scale-105"
                     />
@@ -270,8 +263,8 @@ export default function HomePage() {
         </div>
       </motion.section>
 
-      {/* SCENE 02: 3D SCROLL CAMERA STATS BAR */}
-      <ScrollCameraSection className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-5">
+      {/* SCENE 02: 3D SCROLL CAMERA STATS BAR + LIVE VISITORS */}
+      <ScrollCameraSection className="mt-10 grid grid-cols-2 md:grid-cols-5 gap-4 sm:gap-5">
         {[
           {
             val: p?.projects_count ?? 16,
@@ -300,7 +293,7 @@ export default function HomePage() {
         ].map((stat, idx) => (
           <div
             key={idx}
-            className="cinema-card cinema-card-hover p-6 sm:p-7 text-center"
+            className="cinema-card cinema-card-hover p-5 sm:p-6 flex flex-col items-center justify-center text-center"
           >
             <div className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">
               <AnimatedCounter value={stat.val} prefix={stat.prefix} />
@@ -310,6 +303,9 @@ export default function HomePage() {
             </p>
           </div>
         ))}
+
+        {/* Live Site Visitors Counter Card */}
+        <VisitorCounterCard lang={lang} />
       </ScrollCameraSection>
 
       {/* SCENE 03: WIDESCREEN PROJECTS SHOWCASE WITH INTERACTIVE CASE STUDY MODAL */}
