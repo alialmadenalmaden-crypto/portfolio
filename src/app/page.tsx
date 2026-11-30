@@ -14,6 +14,7 @@ import { ScrollCameraSection } from "@/components/ScrollCameraSection";
 import { VisitorCounterCard } from "@/components/VisitorCounterCard";
 import { SocialPlatformIcon } from "@/components/SocialPlatformIcon";
 import { TitaniumNeuralHub } from "@/components/TitaniumNeuralHub";
+import { TitaniumBentoGrid } from "@/components/TitaniumBentoGrid";
 import { resolveAvatarUrl, getAllSocialLinks } from "@/lib/media";
 import { motion } from "framer-motion";
 import {
@@ -312,6 +313,15 @@ export default function HomePage() {
       {/* SCENE 02.5: TITANIUM NEURAL BEAM ARCHITECTURE HUB */}
       <ScrollCameraSection className="mt-16">
         <TitaniumNeuralHub lang={lang} />
+      </ScrollCameraSection>
+
+      {/* SCENE 02.8: APPLE / LINEAR-STYLE TITANIUM BENTO GRID */}
+      <ScrollCameraSection className="mt-16">
+        <TitaniumBentoGrid
+          lang={lang}
+          location={location}
+          commitsCount={p?.commits_count ?? 2400}
+        />
       </ScrollCameraSection>
 
       {/* SCENE 03: WIDESCREEN PROJECTS SHOWCASE WITH INTERACTIVE CASE STUDY MODAL */}
