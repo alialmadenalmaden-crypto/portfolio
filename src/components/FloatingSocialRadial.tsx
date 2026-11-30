@@ -33,6 +33,14 @@ export function FloatingSocialRadial() {
 
   const socials = getAllSocialLinks(data?.profile).slice(0, 7);
 
+  // Auto-open smoothly when the site first opens
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setOpen(true);
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const handleClickOutside = (e: MouseEvent) => {
@@ -92,10 +100,9 @@ export function FloatingSocialRadial() {
                   animate={{ x, y, scale: 1, opacity: 1 }}
                   exit={{ x: 0, y: 0, scale: 0.25, opacity: 0 }}
                   transition={{
-                    type: "spring",
-                    stiffness: 380,
-                    damping: 24,
-                    delay: idx * 0.035,
+                    duration: 0.72,
+                    ease: [0.22, 1, 0.36, 1],
+                    delay: idx * 0.095,
                   }}
                   whileHover={{ scale: 1.14 }}
                   whileTap={{ scale: 0.94 }}
