@@ -386,19 +386,16 @@ export function CircuitServicesHub({ lang }: { lang: "ar" | "en" }) {
                 onMouseEnter={() => setHovered(node.id)}
                 onMouseLeave={() => setHovered(null)}
                 style={{ top: D_LEFT_Y[i] - 20 }}
-                className={`absolute left-0 w-[212px] h-[40px] rounded-xl border px-4 flex items-center justify-between transition-all duration-300 cursor-default ${
+                className={`absolute left-0 w-[212px] h-[40px] rounded-xl border px-4 flex items-center justify-center transition-all duration-300 cursor-default ${
                   isHot
                     ? "border-slate-400 bg-white shadow-md dark:border-white/30 dark:bg-white/[0.1]"
                     : "border-slate-200/90 bg-white/85 dark:border-white/[0.08] dark:bg-[#0d1424]/90"
                 }`}
               >
-                <span className="flex-1 text-center text-xs sm:text-[13px] font-bold text-slate-800 dark:text-slate-100">
+                <span className="text-center text-xs sm:text-[13px] font-bold text-slate-800 dark:text-slate-100">
                   {lang === "ar" ? node.ar : node.en}
                 </span>
-                <span
-                  className="h-2 w-2 rounded-full shrink-0 shadow-[0_0_8px_currentColor]"
-                  style={{ backgroundColor: node.dot, color: node.dot }}
-                />
+                <span className="absolute -right-[5px] top-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full bg-[#162032] ring-2 ring-white shadow-sm dark:bg-slate-200 dark:ring-[#0d1424]" />
               </div>
             );
           })}
@@ -417,17 +414,14 @@ export function CircuitServicesHub({ lang }: { lang: "ar" | "en" }) {
                 onMouseEnter={() => setHovered(node.id)}
                 onMouseLeave={() => setHovered(null)}
                 style={{ top: D_RIGHT_Y[i] - 22 }}
-                className={`absolute right-0 w-[240px] h-[44px] rounded-xl border px-4 flex items-center justify-between transition-all duration-300 cursor-default ${
+                className={`absolute right-0 w-[240px] h-[44px] rounded-xl border px-4 flex items-center justify-center transition-all duration-300 cursor-default ${
                   isHot
                     ? "border-slate-400 bg-white shadow-md dark:border-white/30 dark:bg-white/[0.1]"
                     : "border-slate-200/90 bg-white/85 dark:border-white/[0.08] dark:bg-[#0d1424]/90"
                 }`}
               >
-                <span
-                  className="h-2 w-2 rounded-full shrink-0 shadow-[0_0_8px_currentColor]"
-                  style={{ backgroundColor: node.dot, color: node.dot }}
-                />
-                <span className="flex-1 text-center text-xs sm:text-[13px] font-bold text-slate-800 dark:text-slate-100">
+                <span className="absolute -left-[5px] top-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full bg-[#162032] ring-2 ring-white shadow-sm dark:bg-slate-200 dark:ring-[#0d1424]" />
+                <span className="text-center text-xs sm:text-[13px] font-bold text-slate-800 dark:text-slate-100">
                   {lang === "ar" ? node.ar : node.en}
                 </span>
               </div>
@@ -537,20 +531,17 @@ export function CircuitServicesHub({ lang }: { lang: "ar" | "en" }) {
             })}
           </svg>
 
-          {/* Top 6 Service Bars (Left-aligned, right connector dot) */}
+          {/* Top 6 Service Bars (Left-aligned, right edge connector dot) */}
           {LEFT_NODES.map((node, i) => (
             <div
               key={node.id}
               style={{ top: M_TOP_Y[i] - 18 }}
-              className="absolute left-0 w-[256px] h-[36px] rounded-xl border border-slate-200/90 bg-white/90 px-3.5 flex items-center justify-between shadow-sm backdrop-blur-md dark:border-white/[0.09] dark:bg-[#0d1424]/90"
+              className="absolute left-0 w-[256px] h-[36px] rounded-xl border border-slate-200/90 bg-white/90 px-3.5 flex items-center justify-center shadow-sm backdrop-blur-md dark:border-white/[0.09] dark:bg-[#0d1424]/90"
             >
-              <span className="flex-1 text-center text-xs font-bold text-slate-800 dark:text-slate-100">
+              <span className="text-center text-xs font-bold text-slate-800 dark:text-slate-100">
                 {lang === "ar" ? node.ar : node.en}
               </span>
-              <span
-                className="h-2 w-2 rounded-full shrink-0 shadow-[0_0_8px_currentColor]"
-                style={{ backgroundColor: node.dot, color: node.dot }}
-              />
+              <span className="absolute -right-[5px] top-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full bg-[#162032] ring-2 ring-white shadow-sm dark:bg-slate-200 dark:ring-[#0d1424]" />
             </div>
           ))}
 
@@ -559,18 +550,15 @@ export function CircuitServicesHub({ lang }: { lang: "ar" | "en" }) {
             <IsometricHexCore idPrefix="mob" cubeSize={26} />
           </div>
 
-          {/* Bottom 3 Guarantee Bars (Right-aligned, left connector dot) */}
+          {/* Bottom 3 Guarantee Bars (Right-aligned, left edge connector dot) */}
           {RIGHT_NODES.map((node, i) => (
             <div
               key={node.id}
               style={{ top: M_BOT_Y[i] - 19 }}
-              className="absolute right-0 w-[256px] h-[38px] rounded-xl border border-slate-200/90 bg-white/90 px-3.5 flex items-center justify-between shadow-sm backdrop-blur-md dark:border-white/[0.09] dark:bg-[#0d1424]/90"
+              className="absolute right-0 w-[256px] h-[38px] rounded-xl border border-slate-200/90 bg-white/90 px-3.5 flex items-center justify-center shadow-sm backdrop-blur-md dark:border-white/[0.09] dark:bg-[#0d1424]/90"
             >
-              <span
-                className="h-2 w-2 rounded-full shrink-0 shadow-[0_0_8px_currentColor]"
-                style={{ backgroundColor: node.dot, color: node.dot }}
-              />
-              <span className="flex-1 text-center text-xs font-bold text-slate-800 dark:text-slate-100">
+              <span className="absolute -left-[5px] top-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full bg-[#162032] ring-2 ring-white shadow-sm dark:bg-slate-200 dark:ring-[#0d1424]" />
+              <span className="text-center text-xs font-bold text-slate-800 dark:text-slate-100">
                 {lang === "ar" ? node.ar : node.en}
               </span>
             </div>
