@@ -13,6 +13,7 @@ import { KineticHeading } from "@/components/KineticHeading";
 import { ScrollCameraSection } from "@/components/ScrollCameraSection";
 import { VisitorCounterCard } from "@/components/VisitorCounterCard";
 import { SocialPlatformIcon } from "@/components/SocialPlatformIcon";
+import { CircuitServicesHub } from "@/components/CircuitServicesHub";
 import { resolveAvatarUrl, getAllSocialLinks } from "@/lib/media";
 import { motion } from "framer-motion";
 import {
@@ -308,6 +309,11 @@ export default function HomePage() {
         <VisitorCounterCard lang={lang} />
       </ScrollCameraSection>
 
+      {/* SCENE 02.5: ANIMATED LASER CIRCUIT SERVICES HUB */}
+      <ScrollCameraSection className="mt-16">
+        <CircuitServicesHub lang={lang} />
+      </ScrollCameraSection>
+
       {/* SCENE 03: WIDESCREEN PROJECTS SHOWCASE WITH INTERACTIVE CASE STUDY MODAL */}
       <ScrollCameraSection className="mt-24">
         <div id="featured-works" className="scroll-mt-28">
@@ -547,7 +553,7 @@ export default function HomePage() {
 
       {/* SCENE 06: EMBEDDED DIRECT CONTACT & COLLABORATION STUDIO */}
       <ScrollCameraSection className="mt-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div id="contact-studio" className="scroll-mt-28 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-5 cinema-card p-7 sm:p-9 space-y-6">
             <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-slate-100/80 px-3.5 py-1 text-xs font-semibold text-slate-700 dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-slate-200">
               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
