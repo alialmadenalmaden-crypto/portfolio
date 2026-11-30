@@ -8,8 +8,7 @@ interface BeamNode {
   id: string;
   ar: string;
   en: string;
-  dot: string;
-  beamEnd: string;
+  isGold?: boolean;
   duration: number;
   delay: number;
 }
@@ -19,8 +18,6 @@ const LEFT_NODES: BeamNode[] = [
     id: "web",
     ar: "تطوير المواقع",
     en: "Web Development",
-    dot: "#94a3b8",
-    beamEnd: "#cbd5e1",
     duration: 3.6,
     delay: 0.2,
   },
@@ -28,8 +25,6 @@ const LEFT_NODES: BeamNode[] = [
     id: "mobile",
     ar: "تطبيقات الموبايل",
     en: "Mobile Apps",
-    dot: "#64748b",
-    beamEnd: "#e2e8f0",
     duration: 4.0,
     delay: 1.4,
   },
@@ -37,8 +32,6 @@ const LEFT_NODES: BeamNode[] = [
     id: "marketing",
     ar: "التسويق الرقمي",
     en: "Digital Marketing",
-    dot: "#38bdf8",
-    beamEnd: "#38bdf8",
     duration: 3.3,
     delay: 2.5,
   },
@@ -46,8 +39,7 @@ const LEFT_NODES: BeamNode[] = [
     id: "design",
     ar: "خدمات التصميم",
     en: "UI/UX Design",
-    dot: "#fbbf24",
-    beamEnd: "#fbbf24",
+    isGold: true,
     duration: 3.1,
     delay: 0.8,
   },
@@ -55,8 +47,6 @@ const LEFT_NODES: BeamNode[] = [
     id: "cloud",
     ar: "خدمات السحابة",
     en: "Cloud Services",
-    dot: "#22d3ee",
-    beamEnd: "#22d3ee",
     duration: 2.9,
     delay: 1.9,
   },
@@ -64,8 +54,6 @@ const LEFT_NODES: BeamNode[] = [
     id: "consulting",
     ar: "استشارات تقنية",
     en: "Tech Consulting",
-    dot: "#94a3b8",
-    beamEnd: "#f1f5f9",
     duration: 3.8,
     delay: 0.5,
   },
@@ -76,8 +64,6 @@ const RIGHT_NODES: BeamNode[] = [
     id: "speed",
     ar: "سرعة التسليم",
     en: "Fast Delivery",
-    dot: "#94a3b8",
-    beamEnd: "#cbd5e1",
     duration: 3.3,
     delay: 0.6,
   },
@@ -85,8 +71,6 @@ const RIGHT_NODES: BeamNode[] = [
     id: "clean",
     ar: "كود نظيف وأداء عالٍ",
     en: "Clean Code & High Speed",
-    dot: "#38bdf8",
-    beamEnd: "#38bdf8",
     duration: 3.7,
     delay: 1.8,
   },
@@ -94,8 +78,7 @@ const RIGHT_NODES: BeamNode[] = [
     id: "support",
     ar: "دعم تقني مستمر 24/7",
     en: "24/7 Technical Support",
-    dot: "#fbbf24",
-    beamEnd: "#fbbf24",
+    isGold: true,
     duration: 3.0,
     delay: 1.1,
   },
@@ -309,7 +292,8 @@ export function CircuitServicesHub({ lang }: { lang: "ar" | "en" }) {
                   <motion.path
                     d={d}
                     fill="none"
-                    stroke={node.beamEnd}
+                    stroke={node.isGold ? "#fbbf24" : undefined}
+                    className={node.isGold ? undefined : "stroke-[#162032] dark:stroke-slate-200"}
                     strokeWidth={isHot ? 2.8 : 2.1}
                     strokeLinecap="round"
                     filter="url(#circuit-laser-bloom)"
@@ -350,7 +334,8 @@ export function CircuitServicesHub({ lang }: { lang: "ar" | "en" }) {
                   <motion.path
                     d={d}
                     fill="none"
-                    stroke={node.beamEnd}
+                    stroke={node.isGold ? "#fbbf24" : undefined}
+                    className={node.isGold ? undefined : "stroke-[#162032] dark:stroke-slate-200"}
                     strokeWidth={isHot ? 2.8 : 2.1}
                     strokeLinecap="round"
                     filter="url(#circuit-laser-bloom)"
@@ -462,7 +447,8 @@ export function CircuitServicesHub({ lang }: { lang: "ar" | "en" }) {
                   <motion.path
                     d={d}
                     fill="none"
-                    stroke={node.beamEnd}
+                    stroke={node.isGold ? "#fbbf24" : undefined}
+                    className={node.isGold ? undefined : "stroke-[#162032] dark:stroke-slate-200"}
                     strokeWidth="2.2"
                     strokeLinecap="round"
                     filter="url(#mobile-circuit-bloom)"
@@ -503,7 +489,8 @@ export function CircuitServicesHub({ lang }: { lang: "ar" | "en" }) {
                   <motion.path
                     d={d}
                     fill="none"
-                    stroke={node.beamEnd}
+                    stroke={node.isGold ? "#fbbf24" : undefined}
+                    className={node.isGold ? undefined : "stroke-[#162032] dark:stroke-slate-200"}
                     strokeWidth="2.2"
                     strokeLinecap="round"
                     filter="url(#mobile-circuit-bloom)"
