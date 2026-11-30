@@ -48,11 +48,11 @@ export function Navbar() {
             href="/"
             className="flex items-center gap-3 focus:outline-none group shrink-0"
           >
-            <div className="relative h-9 w-9 sm:h-10 sm:w-10 overflow-hidden rounded-full border border-slate-200 dark:border-white/15 bg-[#08080a] shrink-0">
+            <div className="relative h-9 w-9 sm:h-10 sm:w-10 overflow-hidden rounded-full border border-slate-300/60 bg-gradient-to-br from-[#0f172a] to-[#1e293b] shadow-sm dark:border-white/25 dark:from-slate-100 dark:to-slate-300 shrink-0">
               <img
                 src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/images/ali-logo.jpg`}
                 alt={profileName || "ALI"}
-                className="h-full w-full object-cover scale-125 transition-transform duration-300 group-hover:scale-[1.32]"
+                className="h-full w-full object-cover scale-[1.35] mix-blend-screen dark:mix-blend-multiply dark:invert dark:hue-rotate-180 transition-transform duration-300 group-hover:scale-[1.42]"
               />
             </div>
             <div className="flex flex-col">
