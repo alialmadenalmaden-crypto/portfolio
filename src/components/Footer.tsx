@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { useApp } from "@/context/AppContext";
-import { Github, Linkedin, Send, MessageCircle, ArrowUpRight } from "lucide-react";
+import { Github, Linkedin, Send, MessageCircle } from "lucide-react";
 
 export function Footer() {
   const { lang, data } = useApp();
@@ -64,13 +64,6 @@ export function Footer() {
           </Link>
           <Link href="/contact" className="hover:text-slate-950 dark:hover:text-white">
             {lang === "ar" ? "تواصل معي" : "Contact"}
-          </Link>
-          <Link
-            href="/admin"
-            className="inline-flex items-center gap-1 hover:text-slate-950 dark:hover:text-white"
-          >
-            <span>{lang === "ar" ? "لوحة التحكم" : "Dashboard"}</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </div>

@@ -568,8 +568,8 @@ export default function HomePage() {
 
             <p className="text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
               {lang === "ar"
-                ? "أرسل رسالتك مباشرة من هنا وستُحفظ فوراً في قاعدة البيانات وتظهر في لوحة التحكم."
-                : "Send a message directly below—it is persisted immediately to the SQLite database."}
+                ? "أرسل رسالتك مباشرة من هنا وسأتواصل معك في أقرب وقت."
+                : "Send a message directly below and I will get back to you promptly."}
             </p>
 
             <div className="space-y-3.5 pt-2">

@@ -13,7 +13,6 @@ import {
   Cpu,
   FolderKanban,
   Mail,
-  SlidersHorizontal,
 } from "lucide-react";
 
 export function Navbar() {
@@ -121,18 +120,6 @@ export function Navbar() {
             >
               {lang === "ar" ? "EN" : "عربي"}
             </button>
-
-            <Link
-              href="/admin"
-              title={lang === "ar" ? "لوحة التحكم" : "Dashboard"}
-              className={`flex h-9 w-9 items-center justify-center rounded-full border transition ${
-                pathname === "/admin"
-                  ? "border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-950"
-                  : "border-slate-200/80 bg-white/80 text-slate-600 hover:bg-slate-100 dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-slate-300"
-              }`}
-            >
-              <SlidersHorizontal className="h-4 w-4" />
-            </Link>
           </div>
         </div>
       </header>
