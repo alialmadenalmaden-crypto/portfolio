@@ -32,9 +32,13 @@ export async function supabaseRequest<T = unknown>(
 
   const headers: Record<string, string> = {
     apikey: key,
-    Authorization: `Bearer ${key}`,
     "Content-Type": "application/json",
   };
+
+  // Legacy JWT keys (eyJ...) require Authorization: Bearer; new sb_secret_ keys use apikey only
+  if (!key.startsWith("sb_")) {
+    headers["Authorization"] = `Bearer ${key}`;
+  }
 
   if (options.prefer) {
     headers["Prefer"] = options.prefer;
