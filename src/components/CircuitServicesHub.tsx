@@ -143,100 +143,107 @@ function mobileHexToBotPath(i: number) {
   return `M 112 ${pinY} C ${spineX} ${pinY}, ${spineX} ${y2}, 104 ${y2}`;
 }
 
+function Cube3D({
+  x,
+  y,
+  z,
+  size,
+}: {
+  x: number;
+  y: number;
+  z: number;
+  size: number;
+}) {
+  const half = size / 2;
+  const faceClass =
+    "absolute inset-0 border border-slate-400/55 bg-gradient-to-br from-slate-200/75 via-slate-300/45 to-slate-400/35 backdrop-blur-[2px] shadow-[inset_0_0_10px_rgba(255,255,255,0.4)] dark:border-slate-300/30 dark:from-slate-500/40 dark:via-slate-700/45 dark:to-slate-900/70 dark:shadow-[inset_0_0_12px_rgba(226,232,240,0.12)]";
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        width: size,
+        height: size,
+        left: "50%",
+        top: "50%",
+        marginLeft: -half,
+        marginTop: -half,
+        transformStyle: "preserve-3d",
+        transform: `translate3d(${x * size}px, ${y * size}px, ${z * size}px)`,
+      }}
+    >
+      <div className={faceClass} style={{ transform: `translateZ(${half}px)` }} />
+      <div className={faceClass} style={{ transform: `rotateY(180deg) translateZ(${half}px)` }} />
+      <div className={faceClass} style={{ transform: `rotateY(90deg) translateZ(${half}px)` }} />
+      <div className={faceClass} style={{ transform: `rotateY(-90deg) translateZ(${half}px)` }} />
+      <div className={faceClass} style={{ transform: `rotateX(90deg) translateZ(${half}px)` }} />
+      <div className={faceClass} style={{ transform: `rotateX(-90deg) translateZ(${half}px)` }} />
+    </div>
+  );
+}
+
 function IsometricHexCore({
   idPrefix,
+  cubeSize = 30,
   className = "w-full h-full",
 }: {
   idPrefix: string;
+  cubeSize?: number;
   className?: string;
 }) {
+  const crossOffsets: Array<[number, number, number]> = [
+    [0, 0, 0],
+    [1, 0, 0],
+    [-1, 0, 0],
+    [0, 1, 0],
+    [0, -1, 0],
+    [0, 0, 1],
+    [0, 0, -1],
+  ];
+
   return (
-    <svg viewBox="0 0 180 206" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id={`${idPrefix}-hex-bg`} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#94a3b8" stopOpacity="0.16" />
-          <stop offset="100%" stopColor="#0f172a" stopOpacity="0.28" />
-        </linearGradient>
-        <linearGradient id={`${idPrefix}-hex-border`} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#94a3b8" stopOpacity="0.55" />
-          <stop offset="50%" stopColor="#cbd5e1" stopOpacity="0.2" />
-          <stop offset="100%" stopColor="#94a3b8" stopOpacity="0.45" />
-        </linearGradient>
-        <linearGradient id={`${idPrefix}-cube-top`} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#f1f5f9" stopOpacity="0.92" />
-          <stop offset="100%" stopColor="#94a3b8" stopOpacity="0.88" />
-        </linearGradient>
-        <linearGradient id={`${idPrefix}-cube-left`} x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#64748b" stopOpacity="0.88" />
-          <stop offset="100%" stopColor="#1e293b" stopOpacity="0.95" />
-        </linearGradient>
-        <linearGradient id={`${idPrefix}-cube-right`} x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#475569" stopOpacity="0.9" />
-          <stop offset="100%" stopColor="#0f172a" stopOpacity="0.98" />
-        </linearGradient>
-      </defs>
+    <div className={`relative flex items-center justify-center ${className}`}>
+      {/* Outer Frosted Hexagon Housing */}
+      <svg
+        viewBox="0 0 180 206"
+        className="absolute inset-0 h-full w-full pointer-events-none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id={`${idPrefix}-hex-bg`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#94a3b8" stopOpacity="0.14" />
+            <stop offset="100%" stopColor="#0f172a" stopOpacity="0.22" />
+          </linearGradient>
+          <linearGradient id={`${idPrefix}-hex-border`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#cbd5e1" stopOpacity="0.55" />
+            <stop offset="50%" stopColor="#94a3b8" stopOpacity="0.2" />
+            <stop offset="100%" stopColor="#cbd5e1" stopOpacity="0.45" />
+          </linearGradient>
+        </defs>
+        <polygon
+          points="90,6 170,52 170,154 90,200 10,154 10,52"
+          fill={`url(#${idPrefix}-hex-bg)`}
+          stroke={`url(#${idPrefix}-hex-border)`}
+          strokeWidth="1.6"
+        />
+      </svg>
 
-      {/* Outer Frosted Hexagon */}
-      <polygon
-        points="90,6 170,52 170,154 90,200 10,154 10,52"
-        fill={`url(#${idPrefix}-hex-bg)`}
-        stroke={`url(#${idPrefix}-hex-border)`}
-        strokeWidth="1.6"
-      />
-
-      {/* Animated 3D Isometric Cross (+) of 5 Sculpted Titanium Cubes */}
-      <g transform="translate(90, 104)">
-        {/* Top Cube — floats vertically */}
-        <motion.g
-          animate={{ y: [-34, -40, -34] }}
-          transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <polygon points="0,-20 22,-8 0,4 -22,-8" fill={`url(#${idPrefix}-cube-top)`} stroke="#e2e8f0" strokeOpacity="0.45" strokeWidth="0.8" />
-          <polygon points="-22,-8 0,4 0,28 -22,16" fill={`url(#${idPrefix}-cube-left)`} stroke="#94a3b8" strokeOpacity="0.25" strokeWidth="0.8" />
-          <polygon points="22,-8 0,4 0,28 22,16" fill={`url(#${idPrefix}-cube-right)`} stroke="#94a3b8" strokeOpacity="0.25" strokeWidth="0.8" />
-        </motion.g>
-
-        {/* Left Cube — breathes outward along left isometric axis */}
-        <motion.g
-          animate={{ x: [-30, -35, -30], y: [-4, -1, -4] }}
-          transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut", delay: 0.4 }}
-        >
-          <polygon points="0,-18 20,-7 0,4 -20,-7" fill={`url(#${idPrefix}-cube-top)`} stroke="#e2e8f0" strokeOpacity="0.4" strokeWidth="0.8" />
-          <polygon points="-20,-7 0,4 0,26 -20,15" fill={`url(#${idPrefix}-cube-left)`} stroke="#94a3b8" strokeOpacity="0.22" strokeWidth="0.8" />
-          <polygon points="20,-7 0,4 0,26 20,15" fill={`url(#${idPrefix}-cube-right)`} stroke="#94a3b8" strokeOpacity="0.22" strokeWidth="0.8" />
-        </motion.g>
-
-        {/* Right Cube — breathes outward along right isometric axis */}
-        <motion.g
-          animate={{ x: [30, 35, 30], y: [-4, -1, -4] }}
-          transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}
-        >
-          <polygon points="0,-18 20,-7 0,4 -20,-7" fill={`url(#${idPrefix}-cube-top)`} stroke="#e2e8f0" strokeOpacity="0.4" strokeWidth="0.8" />
-          <polygon points="-20,-7 0,4 0,26 -20,15" fill={`url(#${idPrefix}-cube-left)`} stroke="#94a3b8" strokeOpacity="0.22" strokeWidth="0.8" />
-          <polygon points="20,-7 0,4 0,26 20,15" fill={`url(#${idPrefix}-cube-right)`} stroke="#94a3b8" strokeOpacity="0.22" strokeWidth="0.8" />
-        </motion.g>
-
-        {/* Bottom Cube — gentle downward pulse */}
-        <motion.g
-          animate={{ y: [30, 35, 30] }}
-          transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut", delay: 1.1 }}
-        >
-          <polygon points="0,-16 18,-6 0,4 -18,-6" fill={`url(#${idPrefix}-cube-top)`} opacity="0.82" stroke="#e2e8f0" strokeOpacity="0.32" strokeWidth="0.8" />
-          <polygon points="-18,-6 0,4 0,24 -18,14" fill={`url(#${idPrefix}-cube-left)`} opacity="0.92" stroke="#94a3b8" strokeOpacity="0.2" strokeWidth="0.8" />
-          <polygon points="18,-6 0,4 0,24 18,14" fill={`url(#${idPrefix}-cube-right)`} opacity="0.92" stroke="#94a3b8" strokeOpacity="0.2" strokeWidth="0.8" />
-        </motion.g>
-
-        {/* Center Highlight Cube — subtle floating core */}
-        <motion.g
-          animate={{ y: [5, 1, 5] }}
-          transition={{ duration: 3.0, repeat: Infinity, ease: "easeInOut", delay: 0.2 }}
-        >
-          <polygon points="0,-20 22,-8 0,4 -22,-8" fill={`url(#${idPrefix}-cube-top)`} stroke="#ffffff" strokeOpacity="0.65" strokeWidth="1" />
-          <polygon points="-22,-8 0,4 0,28 -22,16" fill={`url(#${idPrefix}-cube-left)`} stroke="#cbd5e1" strokeOpacity="0.35" strokeWidth="0.9" />
-          <polygon points="22,-8 0,4 0,28 22,16" fill={`url(#${idPrefix}-cube-right)`} stroke="#cbd5e1" strokeOpacity="0.35" strokeWidth="0.9" />
-        </motion.g>
-      </g>
-    </svg>
+      {/* True CSS 3D Rotating 7-Cube Cross Cluster */}
+      <div
+        className="relative flex items-center justify-center"
+        style={{
+          width: cubeSize * 3.4,
+          height: cubeSize * 3.4,
+          perspective: "520px",
+        }}
+      >
+        <div className="relative h-full w-full animate-titanium-3d-spin">
+          {crossOffsets.map(([x, y, z], idx) => (
+            <Cube3D key={idx} x={x} y={y} z={z} size={cubeSize} />
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -549,7 +556,7 @@ export function CircuitServicesHub({ lang }: { lang: "ar" | "en" }) {
 
           {/* Center Animated 3D Hexagon Cube Core */}
           <div className="absolute left-1/2 top-[414px] -translate-x-1/2 -translate-y-1/2 w-[144px] h-[164px]">
-            <IsometricHexCore idPrefix="mob" />
+            <IsometricHexCore idPrefix="mob" cubeSize={26} />
           </div>
 
           {/* Bottom 3 Guarantee Bars (Right-aligned, left connector dot) */}
