@@ -213,11 +213,11 @@ export function CinematicDirector() {
         title={lang === "ar" ? "إعادة عرض المشهد الافتتاحي" : "Replay Cinematic Intro"}
         className="hidden md:inline-flex fixed bottom-5 left-5 z-40 items-center gap-2 rounded-full border border-slate-200/80 bg-white/80 backdrop-blur-xl px-3.5 py-2 text-[11px] font-semibold text-slate-600 shadow-lg transition hover:scale-105 hover:text-slate-950 dark:border-white/[0.1] dark:bg-[#0b101e]/85 dark:text-slate-300 dark:hover:text-white"
       >
-        <Film className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400" />
+        <Film className="h-3.5 w-3.5 text-theme-accent" />
         <span>{lang === "ar" ? "مشهد البداية" : "Replay Intro"}</span>
       </button>
 
-      {/* 4. Cinematic Split-Curtain Intro Preloader */}
+      {/* 4. Cinematic Split-Curtain Intro Preloader with Official ALI Logo */}
       <AnimatePresence>
         {showIntro && (
           <motion.div
@@ -229,23 +229,27 @@ export function CinematicDirector() {
               filter: "blur(12px)",
               transition: { duration: 0.65, ease: [0.76, 0, 0.24, 1] },
             }}
-            className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-[#04060c] text-white px-6"
+            className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-[#060608] text-white px-6"
           >
-            {/* Ambient Spotlight in Preloader */}
-            <div className="pointer-events-none absolute h-96 w-96 rounded-full bg-indigo-500/20 blur-3xl" />
+            {/* Ambient Titanium Spotlight in Preloader */}
+            <div className="pointer-events-none absolute h-96 w-96 rounded-full bg-slate-300/10 blur-3xl" />
 
             <motion.div
               initial={{ opacity: 0, y: 16, filter: "blur(8px)" }}
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               transition={{ duration: 0.45 }}
-              className="relative z-10 text-center space-y-5 max-w-md w-full"
+              className="relative z-10 text-center space-y-5 max-w-md w-full flex flex-col items-center"
             >
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 font-mono text-[11px] tracking-[0.2em] uppercase text-indigo-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span>EXECUTIVE PORTFOLIO EXPERIENCE</span>
+              {/* Official ALI Logo Emblem */}
+              <div className="relative h-28 w-28 sm:h-32 sm:w-32 overflow-hidden rounded-3xl border border-white/10 bg-[#08080a] shadow-[0_20px_60px_-10px_rgba(226,232,240,0.18)]">
+                <img
+                  src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/images/ali-logo.jpg`}
+                  alt="ALI Official Logo"
+                  className="h-full w-full object-cover scale-125"
+                />
               </div>
 
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                 {profileName}
               </h2>
 
@@ -256,16 +260,16 @@ export function CinematicDirector() {
               </p>
 
               {/* Progress Bar & Percentage Counter */}
-              <div className="pt-4 space-y-2" dir="ltr">
+              <div className="pt-2 space-y-2 w-full" dir="ltr">
                 <div className="flex items-center justify-between font-mono text-xs text-slate-400">
-                  <span>INITIALIZING SCENE</span>
+                  <span>INITIALIZING</span>
                   <span className="text-white font-bold tabular-nums">
                     {String(progress).padStart(2, "0")}%
                   </span>
                 </div>
                 <div className="h-1 w-full overflow-hidden rounded-full bg-white/10">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-sky-400 to-white transition-all duration-75"
+                    className="h-full rounded-full bg-gradient-to-r from-slate-400 via-amber-300 to-white transition-all duration-75"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
