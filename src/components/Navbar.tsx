@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useApp, AccentTheme } from "@/context/AppContext";
+import { useApp } from "@/context/AppContext";
 import { motion } from "framer-motion";
 import {
   Moon,
@@ -14,7 +14,6 @@ import {
   FolderKanban,
   Mail,
   SlidersHorizontal,
-  Search,
 } from "lucide-react";
 
 export function Navbar() {
@@ -24,10 +23,7 @@ export function Navbar() {
     toggleLang,
     theme,
     toggleTheme,
-    accent,
-    setAccent,
     data,
-    setCommandOpen,
   } = useApp();
 
   const profileName = data?.profile
@@ -45,19 +41,6 @@ export function Navbar() {
     { href: "/skills", labelAr: "المهارات", labelEn: "Skills", icon: Cpu },
     { href: "/contact", labelAr: "تواصل", labelEn: "Contact", icon: Mail },
   ];
-
-  const cycleAccent = () => {
-    const order: AccentTheme[] = ["indigo", "emerald", "titanium"];
-    const next = order[(order.indexOf(accent) + 1) % order.length];
-    setAccent(next);
-  };
-
-  const accentDotColor =
-    accent === "emerald"
-      ? "bg-emerald-400"
-      : accent === "titanium"
-      ? "bg-slate-300"
-      : "bg-indigo-400";
 
   return (
     <>
@@ -116,35 +99,8 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Right Controls: Command Palette (Ctrl+K), Accent Switcher, Theme, Language, Admin */}
+          {/* Right Controls: Theme, Language, Admin */}
           <div className="flex items-center gap-1.5">
-            {/* Command Palette Trigger */}
-            <button
-              type="button"
-              onClick={() => setCommandOpen(true)}
-              title={lang === "ar" ? "لوحة الأوامر السريعة (Ctrl + K)" : "Command Palette (Ctrl + K)"}
-              className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/80 bg-white/80 px-3 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:text-slate-950 dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-slate-300 dark:hover:bg-white/[0.1]"
-            >
-              <Search className="h-3.5 w-3.5 text-theme-accent" />
-              <span className="hidden lg:inline font-mono text-[11px]" dir="ltr">
-                ⌘K
-              </span>
-            </button>
-
-            {/* Live Accent Color Switcher Button */}
-            <button
-              type="button"
-              onClick={cycleAccent}
-              title={
-                lang === "ar"
-                  ? "تغيير لون إضاءة الهوية (نيلي / زمردي / تيتانيوم)"
-                  : "Switch Accent Color (Indigo / Emerald / Titanium)"
-              }
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/80 bg-white/80 transition hover:scale-105 dark:border-white/[0.1] dark:bg-white/[0.05]"
-            >
-              <span className={`h-3.5 w-3.5 rounded-full ${accentDotColor} ring-2 ring-white/40`} />
-            </button>
-
             <button
               type="button"
               onClick={toggleTheme}

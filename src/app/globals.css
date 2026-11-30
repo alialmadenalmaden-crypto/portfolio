@@ -14,10 +14,10 @@
     --accent: 220 25% 92%;
     --accent-foreground: 224 47% 8%;
     --border: 220 20% 89%;
-    --accent-rgb: 99, 102, 241;
-    --accent-secondary-rgb: 14, 165, 233;
-    --accent-hex: #4f46e5;
-    --accent-dark-hex: #818cf8;
+    --accent-rgb: 148, 163, 184;
+    --accent-secondary-rgb: 203, 213, 225;
+    --accent-hex: #334155;
+    --accent-dark-hex: #e2e8f0;
   }
 
   .dark {

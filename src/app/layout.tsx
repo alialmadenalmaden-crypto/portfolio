@@ -5,7 +5,6 @@ import { AppProvider } from "@/context/AppContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CinematicDirector } from "@/components/CinematicDirector";
-import { CommandPalette } from "@/components/CommandPalette";
 import { ProjectCaseStudyModal } from "@/components/ProjectCaseStudyModal";
 
 const alexandria = Alexandria({
@@ -44,10 +43,11 @@ export default function RootLayout({
     <html
       lang="ar"
       dir="rtl"
+      data-accent="titanium"
       suppressHydrationWarning
       className={`dark ${alexandria.variable} ${outfit.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen flex flex-col font-sans antialiased cinematic-canvas selection:bg-indigo-500 selection:text-white">
+      <body className="min-h-screen flex flex-col font-sans antialiased cinematic-canvas selection:bg-slate-600 selection:text-white">
         {/* Soft Ambient Aurora Backlights */}
         <div
           aria-hidden="true"
@@ -61,8 +61,6 @@ export default function RootLayout({
         <AppProvider>
           {/* Interactive Cinematic Engine: Preloader Curtain + 60FPS Binary Depth Canvas + Mouse Spotlight */}
           <CinematicDirector />
-          {/* Global Smart Command Palette (Ctrl + K) */}
-          <CommandPalette />
           {/* Global Interactive Project Case Study Modal */}
           <ProjectCaseStudyModal />
 

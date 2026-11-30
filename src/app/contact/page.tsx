@@ -86,7 +86,7 @@ export default function ContactPage() {
           <div className="space-y-3.5 pt-2">
             <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 flex items-center justify-between dark:border-white/[0.08] dark:bg-white/[0.03]">
               <div className="flex items-center gap-3">
-                <Mail className="h-4 w-4 text-indigo-500" />
+                <Mail className="h-4 w-4 text-theme-accent" />
                 <span className="font-mono text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
                   {email}
                 </span>
@@ -104,14 +104,14 @@ export default function ContactPage() {
             </div>
 
             <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 flex items-center gap-3 dark:border-white/[0.08] dark:bg-white/[0.03]">
-              <Phone className="h-4 w-4 text-indigo-500" />
+              <Phone className="h-4 w-4 text-theme-accent" />
               <span dir="ltr" className="font-mono text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
                 {p?.phone || "+966 50 123 4567"}
               </span>
             </div>
 
             <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 flex items-center gap-3 dark:border-white/[0.08] dark:bg-white/[0.03]">
-              <MapPin className="h-4 w-4 text-indigo-500" />
+              <MapPin className="h-4 w-4 text-theme-accent" />
               <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
                 {p
                   ? lang === "ar"
@@ -156,7 +156,7 @@ export default function ContactPage() {
                 required
                 value={senderName}
                 onChange={(e) => setSenderName(e.target.value)}
-                className="w-full rounded-2xl border border-slate-200/90 bg-white/80 px-4 py-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-white"
+                className="w-full rounded-2xl border border-slate-200/90 bg-white/80 px-4 py-3 text-sm text-slate-900 focus:border-slate-400 focus:outline-none dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-white"
               />
             </div>
 
@@ -170,7 +170,7 @@ export default function ContactPage() {
                 dir="ltr"
                 value={senderEmail}
                 onChange={(e) => setSenderEmail(e.target.value)}
-                className="w-full rounded-2xl border border-slate-200/90 bg-white/80 px-4 py-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-white"
+                className="w-full rounded-2xl border border-slate-200/90 bg-white/80 px-4 py-3 text-sm text-slate-900 focus:border-slate-400 focus:outline-none dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-white"
               />
             </div>
           </div>
@@ -183,7 +183,7 @@ export default function ContactPage() {
               type="text"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              className="w-full rounded-2xl border border-slate-200/90 bg-white/80 px-4 py-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-white"
+              className="w-full rounded-2xl border border-slate-200/90 bg-white/80 px-4 py-3 text-sm text-slate-900 focus:border-slate-400 focus:outline-none dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-white"
             />
           </div>
 
@@ -196,7 +196,7 @@ export default function ContactPage() {
               required
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className="w-full rounded-2xl border border-slate-200/90 bg-white/80 px-4 py-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-white"
+              className="w-full rounded-2xl border border-slate-200/90 bg-white/80 px-4 py-3 text-sm text-slate-900 focus:border-slate-400 focus:outline-none dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-white"
             />
           </div>
 

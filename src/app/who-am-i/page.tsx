@@ -52,7 +52,7 @@ export default function WhoAmIPage() {
                   <span className="text-sm font-bold text-slate-900 dark:text-white">
                     {name}
                   </span>
-                  <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
+                  <span className="text-xs font-medium text-theme-accent">
                     {p?.badge_text || "Full-Stack Engineer"}
                   </span>
                 </div>
@@ -63,7 +63,7 @@ export default function WhoAmIPage() {
           {/* Bio Narrative & Principles (7 cols) */}
           <div className="lg:col-span-7 space-y-6">
             <div className="space-y-2">
-              <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+              <span className="text-xs font-semibold text-theme-accent">
                 {lang === "ar" ? "من أنا" : "ABOUT ME"}
               </span>
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white leading-[1.45]">
@@ -137,7 +137,7 @@ export default function WhoAmIPage() {
                 className="cinema-card cinema-card-hover p-6 sm:p-8"
               >
                 <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-theme-accent">
                     <Briefcase className="h-4 w-4" />
                     {lang === "ar" ? exp.company_ar : exp.company_en}
                   </span>

@@ -29,8 +29,6 @@ interface AppContextType {
   refreshData: () => Promise<void>;
   activeCaseStudy: ProjectItem | null;
   setActiveCaseStudy: (proj: ProjectItem | null) => void;
-  commandOpen: boolean;
-  setCommandOpen: (open: boolean) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -38,11 +36,10 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Language>("ar");
   const [theme, setThemeState] = useState<ThemeMode>("dark");
-  const [accent, setAccentState] = useState<AccentTheme>("indigo");
+  const [accent, setAccentState] = useState<AccentTheme>("titanium");
   const [data, setData] = useState<PortfolioBundle | null>(FALLBACK_PORTFOLIO_DATA);
   const [loading, setLoading] = useState<boolean>(true);
   const [activeCaseStudy, setActiveCaseStudy] = useState<ProjectItem | null>(null);
-  const [commandOpen, setCommandOpen] = useState<boolean>(false);
 
   const applyThemeAndDirection = useCallback(
     (currentTheme: ThemeMode, currentLang: Language, currentAccent: AccentTheme) => {
@@ -65,11 +62,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const savedTheme = (localStorage.getItem("luxury_portfolio_theme") as ThemeMode) || "dark";
     const savedLang = (localStorage.getItem("luxury_portfolio_lang") as Language) || "ar";
-    const savedAccent = (localStorage.getItem("luxury_portfolio_accent") as AccentTheme) || "indigo";
+    const fixedAccent: AccentTheme = "titanium";
     setThemeState(savedTheme);
     setLangState(savedLang);
-    setAccentState(savedAccent);
-    applyThemeAndDirection(savedTheme, savedLang, savedAccent);
+    setAccentState(fixedAccent);
+    applyThemeAndDirection(savedTheme, savedLang, fixedAccent);
   }, [applyThemeAndDirection]);
 
   const setTheme = (newTheme: ThemeMode) => {
@@ -117,15 +114,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     refreshData();
   }, [refreshData]);
 
-  // Global Keyboard Shortcut: Ctrl+K / Cmd+K for Command Palette
+  // Global Keyboard Shortcut: Escape to close active case study modal
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setCommandOpen((prev) => !prev);
-      }
       if (e.key === "Escape") {
-        setCommandOpen(false);
         setActiveCaseStudy(null);
       }
     };
@@ -149,8 +141,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         refreshData,
         activeCaseStudy,
         setActiveCaseStudy,
-        commandOpen,
-        setCommandOpen,
       }}
     >
       {children}

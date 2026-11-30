@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useApp, AccentTheme } from "@/context/AppContext";
+import { useApp } from "@/context/AppContext";
 import { AnimatedCounter } from "@/components/AnimatedCounter";
 import { LuxuryProjectCard } from "@/components/LuxuryProjectCard";
 import { ArchitecturalStackLayers } from "@/components/ArchitecturalStackLayers";
@@ -32,16 +32,12 @@ import {
   Mail,
   Phone,
   CheckCircle2,
-  Search,
 } from "lucide-react";
 
 export default function HomePage() {
   const {
     lang,
     data,
-    accent,
-    setAccent,
-    setCommandOpen,
   } = useApp();
 
   const p = data?.profile;
@@ -122,65 +118,15 @@ export default function HomePage() {
 
   const DirectionalArrow = lang === "ar" ? ArrowLeft : ArrowRight;
 
-  const accents: Array<{ id: AccentTheme; labelAr: string; labelEn: string; dot: string }> = [
-    { id: "indigo", labelAr: "نيلي ملكي", labelEn: "Indigo", dot: "bg-indigo-400" },
-    { id: "emerald", labelAr: "زمردي", labelEn: "Emerald", dot: "bg-emerald-400" },
-    { id: "titanium", labelAr: "تيتانيوم", labelEn: "Titanium", dot: "bg-slate-300" },
-  ];
-
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-6 sm:pt-10 pb-20">
-      {/* SCENE 01: EXECUTIVE HERO WITH 3D TILT PORTRAIT & LIVE ACCENT CUSTOMIZER */}
+      {/* SCENE 01: EXECUTIVE HERO WITH 3D TILT PORTRAIT */}
       <motion.section
         initial={{ opacity: 0, y: 22, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
         className="cinema-card p-6 sm:p-10 lg:p-14 relative overflow-hidden"
       >
-        {/* Top Interactive Ribbon: Status + Live Accent Color Switcher */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 dark:border-white/[0.08] pb-5 mb-8">
-          <div className="inline-flex flex-wrap items-center gap-3 rounded-full border border-slate-200/80 bg-white/80 backdrop-blur-md px-4 py-1.5 text-xs font-semibold text-slate-700 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-slate-200">
-            <span className="inline-flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>
-                {lang === "ar"
-                  ? "متاح للمشاريع البرمجية والأنظمة المتكاملة"
-                  : "Available for Select Engineering Projects"}
-              </span>
-            </span>
-            <span className="opacity-30">|</span>
-            <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
-              <MapPin className="h-3.5 w-3.5 text-theme-accent" />
-              {location}
-            </span>
-          </div>
-
-          {/* Live Accent Switcher Pills */}
-          <div className="flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-slate-100/80 p-1 dark:border-white/[0.08] dark:bg-white/[0.04]">
-            <span className="px-2.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              {lang === "ar" ? "لون الهوية:" : "Accent:"}
-            </span>
-            {accents.map((acc) => {
-              const active = accent === acc.id;
-              return (
-                <button
-                  key={acc.id}
-                  type="button"
-                  onClick={() => setAccent(acc.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold transition-all ${
-                    active
-                      ? "bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-950"
-                      : "text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white"
-                  }`}
-                >
-                  <span className={`h-2 w-2 rounded-full ${acc.dot}`} />
-                  <span>{lang === "ar" ? acc.labelAr : acc.labelEn}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Editorial Content Column (7 cols) */}
           <div className="lg:col-span-7 space-y-6">
@@ -242,18 +188,6 @@ export default function HomePage() {
                   </>
                 )}
               </button>
-
-              <button
-                type="button"
-                onClick={() => setCommandOpen(true)}
-                className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-slate-100/80 px-4 py-4 text-xs font-bold text-slate-700 transition hover:bg-slate-200/80 dark:border-white/[0.09] dark:bg-white/[0.03] dark:text-slate-300 dark:hover:bg-white/[0.08]"
-              >
-                <Search className="h-3.5 w-3.5 text-theme-accent" />
-                <span>{lang === "ar" ? "لوحة الأوامر" : "Commands"}</span>
-                <kbd className="rounded bg-white/80 px-1.5 py-0.5 font-mono text-[10px] dark:bg-black/50" dir="ltr">
-                  Ctrl+K
-                </kbd>
-              </button>
             </div>
 
             {/* Social Links & Core Stack Pills */}
@@ -301,7 +235,7 @@ export default function HomePage() {
             <div className="relative w-full max-w-[380px]">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-4 rounded-[36px] bg-gradient-to-tr from-indigo-500/20 via-sky-500/15 to-transparent blur-2xl"
+                className="pointer-events-none absolute -inset-4 rounded-[36px] bg-gradient-to-tr from-slate-400/20 via-slate-300/10 to-transparent blur-2xl"
               />
 
               <Tilt3DCard intensity={9}>
@@ -701,7 +635,7 @@ export default function HomePage() {
                   value={senderName}
                   onChange={(e) => setSenderName(e.target.value)}
                   placeholder={lang === "ar" ? "الاسم أو الجهة" : "Full Name"}
-                  className="w-full rounded-2xl border border-slate-200/90 bg-white/80 px-4 py-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-white"
+                  className="w-full rounded-2xl border border-slate-200/90 bg-white/80 px-4 py-3 text-sm text-slate-900 focus:border-slate-400 focus:outline-none dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-white"
                 />
               </div>
 
@@ -716,7 +650,7 @@ export default function HomePage() {
                   value={senderEmail}
                   onChange={(e) => setSenderEmail(e.target.value)}
                   placeholder="name@company.com"
-                  className="w-full rounded-2xl border border-slate-200/90 bg-white/80 px-4 py-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-white"
+                  className="w-full rounded-2xl border border-slate-200/90 bg-white/80 px-4 py-3 text-sm text-slate-900 focus:border-slate-400 focus:outline-none dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-white"
                 />
               </div>
             </div>
@@ -734,7 +668,7 @@ export default function HomePage() {
                     ? "تطوير منصة ويب / مشروع جديد"
                     : "Project Inquiry / Engineering Role"
                 }
-                className="w-full rounded-2xl border border-slate-200/90 bg-white/80 px-4 py-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-white"
+                className="w-full rounded-2xl border border-slate-200/90 bg-white/80 px-4 py-3 text-sm text-slate-900 focus:border-slate-400 focus:outline-none dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-white"
               />
             </div>
 
@@ -752,7 +686,7 @@ export default function HomePage() {
                     ? "اكتب تفاصيل المشروع أو استفسارك هنا..."
                     : "Tell me about your project scope and timeline..."
                 }
-                className="w-full rounded-2xl border border-slate-200/90 bg-white/80 px-4 py-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-white"
+                className="w-full rounded-2xl border border-slate-200/90 bg-white/80 px-4 py-3 text-sm text-slate-900 focus:border-slate-400 focus:outline-none dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-white"
               />
             </div>
 
