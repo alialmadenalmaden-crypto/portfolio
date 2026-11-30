@@ -6,6 +6,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CinematicDirector } from "@/components/CinematicDirector";
 import { ProjectCaseStudyModal } from "@/components/ProjectCaseStudyModal";
+import { FloatingSocialRadial } from "@/components/FloatingSocialRadial";
 
 const alexandria = Alexandria({
   subsets: ["arabic", "latin"],
@@ -63,6 +64,8 @@ export default function RootLayout({
           <CinematicDirector />
           {/* Global Interactive Project Case Study Modal */}
           <ProjectCaseStudyModal />
+          {/* Sticky Radial Social Links Dock */}
+          <FloatingSocialRadial />
 
           <div className="relative z-10 flex min-h-screen flex-col">
             <Navbar />
