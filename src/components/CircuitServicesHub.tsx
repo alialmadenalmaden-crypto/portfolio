@@ -9,7 +9,6 @@ interface BeamNode {
   ar: string;
   en: string;
   dot: string;
-  beamStart: string;
   beamEnd: string;
   duration: number;
   delay: number;
@@ -20,9 +19,8 @@ const LEFT_NODES: BeamNode[] = [
     id: "web",
     ar: "تطوير المواقع",
     en: "Web Development",
-    dot: "#cbd5e1",
-    beamStart: "rgba(226,232,240,0)",
-    beamEnd: "#f8fafc",
+    dot: "#94a3b8",
+    beamEnd: "#cbd5e1",
     duration: 3.6,
     delay: 0.2,
   },
@@ -30,39 +28,35 @@ const LEFT_NODES: BeamNode[] = [
     id: "mobile",
     ar: "تطبيقات الموبايل",
     en: "Mobile Apps",
-    dot: "#94a3b8",
-    beamStart: "rgba(148,163,184,0)",
+    dot: "#64748b",
     beamEnd: "#e2e8f0",
-    duration: 4.1,
-    delay: 1.5,
+    duration: 4.0,
+    delay: 1.4,
   },
   {
     id: "marketing",
     ar: "التسويق الرقمي",
     en: "Digital Marketing",
     dot: "#38bdf8",
-    beamStart: "rgba(56,189,248,0)",
-    beamEnd: "#7dd3fc",
-    duration: 3.4,
-    delay: 2.6,
+    beamEnd: "#38bdf8",
+    duration: 3.3,
+    delay: 2.5,
   },
   {
     id: "design",
     ar: "خدمات التصميم",
     en: "UI/UX Design",
     dot: "#fbbf24",
-    beamStart: "rgba(251,191,36,0)",
-    beamEnd: "#fde68a",
+    beamEnd: "#fbbf24",
     duration: 3.1,
-    delay: 0.9,
+    delay: 0.8,
   },
   {
     id: "cloud",
     ar: "خدمات السحابة",
     en: "Cloud Services",
     dot: "#22d3ee",
-    beamStart: "rgba(34,211,238,0)",
-    beamEnd: "#67e8f9",
+    beamEnd: "#22d3ee",
     duration: 2.9,
     delay: 1.9,
   },
@@ -70,9 +64,8 @@ const LEFT_NODES: BeamNode[] = [
     id: "consulting",
     ar: "استشارات تقنية",
     en: "Tech Consulting",
-    dot: "#e2e8f0",
-    beamStart: "rgba(226,232,240,0)",
-    beamEnd: "#ffffff",
+    dot: "#94a3b8",
+    beamEnd: "#f1f5f9",
     duration: 3.8,
     delay: 0.5,
   },
@@ -83,38 +76,34 @@ const RIGHT_NODES: BeamNode[] = [
     id: "speed",
     ar: "سرعة التسليم",
     en: "Fast Delivery",
-    dot: "#e2e8f0",
-    beamStart: "rgba(226,232,240,0)",
-    beamEnd: "#f8fafc",
+    dot: "#94a3b8",
+    beamEnd: "#cbd5e1",
     duration: 3.3,
-    delay: 0.8,
+    delay: 0.6,
   },
   {
     id: "clean",
     ar: "كود نظيف وأداء عالٍ",
     en: "Clean Code & High Speed",
     dot: "#38bdf8",
-    beamStart: "rgba(56,189,248,0)",
-    beamEnd: "#7dd3fc",
+    beamEnd: "#38bdf8",
     duration: 3.7,
-    delay: 2.1,
+    delay: 1.8,
   },
   {
     id: "support",
     ar: "دعم تقني مستمر 24/7",
     en: "24/7 Technical Support",
     dot: "#fbbf24",
-    beamStart: "rgba(251,191,36,0)",
-    beamEnd: "#fde68a",
+    beamEnd: "#fbbf24",
     duration: 3.0,
-    delay: 1.3,
+    delay: 1.1,
   },
 ];
 
 // Desktop coordinate geometry (viewBox 1000 x 430)
 const D_LEFT_Y = [46, 114, 182, 250, 318, 386];
 const D_LEFT_PIN_Y = [192, 206, 220, 234, 248, 262];
-
 const D_RIGHT_Y = [118, 224, 330];
 const D_RIGHT_PIN_Y = [202, 227, 252];
 
@@ -134,77 +123,118 @@ function desktopRightPath(i: number) {
   return `M ${x1} ${y1} C 655 ${y1}, 680 ${y2}, ${x2} ${y2}`;
 }
 
-function IsometricHexCore({ className = "w-full h-full" }: { className?: string }) {
+// Mobile coordinate geometry (viewBox 360 x 720) — matches side-bundled S-curves exactly
+const M_TOP_Y = [22, 70, 118, 166, 214, 262];
+const M_HEX_R_Y = [374, 390, 406, 422, 438, 454];
+const M_HEX_L_Y = [390, 414, 438];
+const M_BOT_Y = [582, 634, 686];
+
+function mobileTopToHexPath(i: number) {
+  const y1 = M_TOP_Y[i];
+  const pinY = M_HEX_R_Y[i];
+  const spineX = 348 - i * 4.5;
+  return `M 256 ${y1} C ${spineX} ${y1}, ${spineX} ${pinY}, 248 ${pinY}`;
+}
+
+function mobileHexToBotPath(i: number) {
+  const pinY = M_HEX_L_Y[i];
+  const y2 = M_BOT_Y[i];
+  const spineX = 16 + i * 7;
+  return `M 112 ${pinY} C ${spineX} ${pinY}, ${spineX} ${y2}, 104 ${y2}`;
+}
+
+function IsometricHexCore({
+  idPrefix,
+  className = "w-full h-full",
+}: {
+  idPrefix: string;
+  className?: string;
+}) {
   return (
     <svg viewBox="0 0 180 206" className={className} aria-hidden="true">
       <defs>
-        <linearGradient id="ti-hex-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#1e293b" stopOpacity="0.72" />
-          <stop offset="100%" stopColor="#090d16" stopOpacity="0.92" />
+        <linearGradient id={`${idPrefix}-hex-bg`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#94a3b8" stopOpacity="0.16" />
+          <stop offset="100%" stopColor="#0f172a" stopOpacity="0.28" />
         </linearGradient>
-        <linearGradient id="ti-hex-border" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#e2e8f0" stopOpacity="0.38" />
-          <stop offset="50%" stopColor="#94a3b8" stopOpacity="0.14" />
-          <stop offset="100%" stopColor="#cbd5e1" stopOpacity="0.32" />
+        <linearGradient id={`${idPrefix}-hex-border`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#94a3b8" stopOpacity="0.55" />
+          <stop offset="50%" stopColor="#cbd5e1" stopOpacity="0.2" />
+          <stop offset="100%" stopColor="#94a3b8" stopOpacity="0.45" />
         </linearGradient>
-        <linearGradient id="ti-cube-top" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#cbd5e1" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#475569" stopOpacity="0.85" />
+        <linearGradient id={`${idPrefix}-cube-top`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#f1f5f9" stopOpacity="0.92" />
+          <stop offset="100%" stopColor="#94a3b8" stopOpacity="0.88" />
         </linearGradient>
-        <linearGradient id="ti-cube-left" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#334155" />
-          <stop offset="100%" stopColor="#0f172a" />
+        <linearGradient id={`${idPrefix}-cube-left`} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#64748b" stopOpacity="0.88" />
+          <stop offset="100%" stopColor="#1e293b" stopOpacity="0.95" />
         </linearGradient>
-        <linearGradient id="ti-cube-right" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#1e293b" />
-          <stop offset="100%" stopColor="#050811" />
+        <linearGradient id={`${idPrefix}-cube-right`} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#475569" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#0f172a" stopOpacity="0.98" />
         </linearGradient>
       </defs>
 
       {/* Outer Frosted Hexagon */}
       <polygon
         points="90,6 170,52 170,154 90,200 10,154 10,52"
-        fill="url(#ti-hex-bg)"
-        stroke="url(#ti-hex-border)"
+        fill={`url(#${idPrefix}-hex-bg)`}
+        stroke={`url(#${idPrefix}-hex-border)`}
         strokeWidth="1.6"
       />
 
-      {/* Inner Isometric 3D Cross (+) of 5 Metallic Titanium Cubes */}
+      {/* Animated 3D Isometric Cross (+) of 5 Sculpted Titanium Cubes */}
       <g transform="translate(90, 104)">
-        {/* Top Cube */}
-        <g transform="translate(0, -34)">
-          <polygon points="0,-20 22,-8 0,4 -22,-8" fill="url(#ti-cube-top)" stroke="#94a3b8" strokeOpacity="0.28" strokeWidth="0.8" />
-          <polygon points="-22,-8 0,4 0,28 -22,16" fill="url(#ti-cube-left)" stroke="#94a3b8" strokeOpacity="0.18" strokeWidth="0.8" />
-          <polygon points="22,-8 0,4 0,28 22,16" fill="url(#ti-cube-right)" stroke="#94a3b8" strokeOpacity="0.18" strokeWidth="0.8" />
-        </g>
+        {/* Top Cube — floats vertically */}
+        <motion.g
+          animate={{ y: [-34, -40, -34] }}
+          transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <polygon points="0,-20 22,-8 0,4 -22,-8" fill={`url(#${idPrefix}-cube-top)`} stroke="#e2e8f0" strokeOpacity="0.45" strokeWidth="0.8" />
+          <polygon points="-22,-8 0,4 0,28 -22,16" fill={`url(#${idPrefix}-cube-left)`} stroke="#94a3b8" strokeOpacity="0.25" strokeWidth="0.8" />
+          <polygon points="22,-8 0,4 0,28 22,16" fill={`url(#${idPrefix}-cube-right)`} stroke="#94a3b8" strokeOpacity="0.25" strokeWidth="0.8" />
+        </motion.g>
 
-        {/* Left Cube */}
-        <g transform="translate(-30, -4)">
-          <polygon points="0,-18 20,-7 0,4 -20,-7" fill="url(#ti-cube-top)" stroke="#94a3b8" strokeOpacity="0.25" strokeWidth="0.8" />
-          <polygon points="-20,-7 0,4 0,26 -20,15" fill="url(#ti-cube-left)" stroke="#94a3b8" strokeOpacity="0.16" strokeWidth="0.8" />
-          <polygon points="20,-7 0,4 0,26 20,15" fill="url(#ti-cube-right)" stroke="#94a3b8" strokeOpacity="0.16" strokeWidth="0.8" />
-        </g>
+        {/* Left Cube — breathes outward along left isometric axis */}
+        <motion.g
+          animate={{ x: [-30, -35, -30], y: [-4, -1, -4] }}
+          transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut", delay: 0.4 }}
+        >
+          <polygon points="0,-18 20,-7 0,4 -20,-7" fill={`url(#${idPrefix}-cube-top)`} stroke="#e2e8f0" strokeOpacity="0.4" strokeWidth="0.8" />
+          <polygon points="-20,-7 0,4 0,26 -20,15" fill={`url(#${idPrefix}-cube-left)`} stroke="#94a3b8" strokeOpacity="0.22" strokeWidth="0.8" />
+          <polygon points="20,-7 0,4 0,26 20,15" fill={`url(#${idPrefix}-cube-right)`} stroke="#94a3b8" strokeOpacity="0.22" strokeWidth="0.8" />
+        </motion.g>
 
-        {/* Right Cube */}
-        <g transform="translate(30, -4)">
-          <polygon points="0,-18 20,-7 0,4 -20,-7" fill="url(#ti-cube-top)" stroke="#94a3b8" strokeOpacity="0.25" strokeWidth="0.8" />
-          <polygon points="-20,-7 0,4 0,26 -20,15" fill="url(#ti-cube-left)" stroke="#94a3b8" strokeOpacity="0.16" strokeWidth="0.8" />
-          <polygon points="20,-7 0,4 0,26 20,15" fill="url(#ti-cube-right)" stroke="#94a3b8" strokeOpacity="0.16" strokeWidth="0.8" />
-        </g>
+        {/* Right Cube — breathes outward along right isometric axis */}
+        <motion.g
+          animate={{ x: [30, 35, 30], y: [-4, -1, -4] }}
+          transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}
+        >
+          <polygon points="0,-18 20,-7 0,4 -20,-7" fill={`url(#${idPrefix}-cube-top)`} stroke="#e2e8f0" strokeOpacity="0.4" strokeWidth="0.8" />
+          <polygon points="-20,-7 0,4 0,26 -20,15" fill={`url(#${idPrefix}-cube-left)`} stroke="#94a3b8" strokeOpacity="0.22" strokeWidth="0.8" />
+          <polygon points="20,-7 0,4 0,26 20,15" fill={`url(#${idPrefix}-cube-right)`} stroke="#94a3b8" strokeOpacity="0.22" strokeWidth="0.8" />
+        </motion.g>
 
-        {/* Center Highlight Cube */}
-        <g transform="translate(0, 6)">
-          <polygon points="0,-20 22,-8 0,4 -22,-8" fill="url(#ti-cube-top)" stroke="#e2e8f0" strokeOpacity="0.45" strokeWidth="1" />
-          <polygon points="-22,-8 0,4 0,28 -22,16" fill="url(#ti-cube-left)" stroke="#cbd5e1" strokeOpacity="0.24" strokeWidth="0.9" />
-          <polygon points="22,-8 0,4 0,28 22,16" fill="url(#ti-cube-right)" stroke="#cbd5e1" strokeOpacity="0.24" strokeWidth="0.9" />
-        </g>
+        {/* Bottom Cube — gentle downward pulse */}
+        <motion.g
+          animate={{ y: [30, 35, 30] }}
+          transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut", delay: 1.1 }}
+        >
+          <polygon points="0,-16 18,-6 0,4 -18,-6" fill={`url(#${idPrefix}-cube-top)`} opacity="0.82" stroke="#e2e8f0" strokeOpacity="0.32" strokeWidth="0.8" />
+          <polygon points="-18,-6 0,4 0,24 -18,14" fill={`url(#${idPrefix}-cube-left)`} opacity="0.92" stroke="#94a3b8" strokeOpacity="0.2" strokeWidth="0.8" />
+          <polygon points="18,-6 0,4 0,24 18,14" fill={`url(#${idPrefix}-cube-right)`} opacity="0.92" stroke="#94a3b8" strokeOpacity="0.2" strokeWidth="0.8" />
+        </motion.g>
 
-        {/* Bottom Cube */}
-        <g transform="translate(0, 32)">
-          <polygon points="0,-16 18,-6 0,4 -18,-6" fill="url(#ti-cube-top)" opacity="0.75" stroke="#94a3b8" strokeOpacity="0.22" strokeWidth="0.8" />
-          <polygon points="-18,-6 0,4 0,24 -18,14" fill="url(#ti-cube-left)" opacity="0.9" stroke="#94a3b8" strokeOpacity="0.15" strokeWidth="0.8" />
-          <polygon points="18,-6 0,4 0,24 18,14" fill="url(#ti-cube-right)" opacity="0.9" stroke="#94a3b8" strokeOpacity="0.15" strokeWidth="0.8" />
-        </g>
+        {/* Center Highlight Cube — subtle floating core */}
+        <motion.g
+          animate={{ y: [5, 1, 5] }}
+          transition={{ duration: 3.0, repeat: Infinity, ease: "easeInOut", delay: 0.2 }}
+        >
+          <polygon points="0,-20 22,-8 0,4 -22,-8" fill={`url(#${idPrefix}-cube-top)`} stroke="#ffffff" strokeOpacity="0.65" strokeWidth="1" />
+          <polygon points="-22,-8 0,4 0,28 -22,16" fill={`url(#${idPrefix}-cube-left)`} stroke="#cbd5e1" strokeOpacity="0.35" strokeWidth="0.9" />
+          <polygon points="22,-8 0,4 0,28 22,16" fill={`url(#${idPrefix}-cube-right)`} stroke="#cbd5e1" strokeOpacity="0.35" strokeWidth="0.9" />
+        </motion.g>
       </g>
     </svg>
   );
@@ -214,14 +244,14 @@ export function CircuitServicesHub({ lang }: { lang: "ar" | "en" }) {
   const [hovered, setHovered] = useState<string | null>(null);
 
   return (
-    <section className="relative overflow-hidden rounded-[32px] border border-slate-200/80 bg-gradient-to-br from-slate-100/90 via-white/95 to-slate-100/80 p-5 sm:p-8 lg:p-10 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.1)] dark:border-white/[0.08] dark:bg-gradient-to-br dark:from-[#0c111d] dark:via-[#070b13] dark:to-[#0f172a]/90 dark:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)]">
+    <section className="relative overflow-hidden rounded-[32px] border border-slate-200/80 bg-gradient-to-br from-slate-100/90 via-white/95 to-slate-100/80 p-4 sm:p-8 lg:p-10 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.1)] dark:border-white/[0.08] dark:bg-gradient-to-br dark:from-[#0c111d] dark:via-[#070b13] dark:to-[#0f172a]/90 dark:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)]">
       {/* Subtle Ambient Titanium Mist */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-80 w-80 rounded-full bg-slate-400/15 dark:bg-slate-300/[0.06] blur-3xl"
       />
 
-      {/* Top Centered Dual Action Pills (Matches Reference Exactly) */}
+      {/* Top Centered Dual Action Pills */}
       <div className="relative z-20 flex flex-wrap items-center justify-center gap-3 mb-6 md:mb-2">
         <a
           href="#contact-studio"
@@ -286,7 +316,6 @@ export function CircuitServicesHub({ lang }: { lang: "ar" | "en" }) {
                       delay: node.delay,
                     }}
                   />
-                  {/* Chip Pin Left */}
                   <rect
                     x={414}
                     y={D_LEFT_PIN_Y[i] - 3}
@@ -328,7 +357,6 @@ export function CircuitServicesHub({ lang }: { lang: "ar" | "en" }) {
                       delay: node.delay,
                     }}
                   />
-                  {/* Chip Pin Right */}
                   <rect
                     x={576}
                     y={D_RIGHT_PIN_Y[i] - 3}
@@ -369,13 +397,9 @@ export function CircuitServicesHub({ lang }: { lang: "ar" | "en" }) {
           })}
 
           {/* Center 3D Hexagon Core */}
-          <motion.div
-            animate={{ y: [-3, 3, -3] }}
-            transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute left-1/2 top-[227px] -translate-x-1/2 -translate-y-1/2 w-[166px] h-[190px]"
-          >
-            <IsometricHexCore />
-          </motion.div>
+          <div className="absolute left-1/2 top-[227px] -translate-x-1/2 -translate-y-1/2 w-[166px] h-[190px]">
+            <IsometricHexCore idPrefix="desk" />
+          </div>
 
           {/* Right 3 Guarantee Bars */}
           {RIGHT_NODES.map((node, i) => {
@@ -405,130 +429,143 @@ export function CircuitServicesHub({ lang }: { lang: "ar" | "en" }) {
         </div>
       </div>
 
-      {/* MOBILE VERTICAL LASER CIRCUIT DIAGRAM (< 768px) — SAME REAL SVG CURVED BEAMS & 3D HEXAGON */}
-      <div className="md:hidden relative z-10 flex flex-col items-center" dir="ltr">
-        {/* Top 6 Service Pills in 2x3 Grid */}
-        <div className="grid grid-cols-2 gap-2 w-full">
-          {LEFT_NODES.map((node) => (
+      {/* MOBILE EXACT SIDE-BUNDLED S-CURVE CIRCUIT DIAGRAM (< 768px) */}
+      <div className="md:hidden relative z-10 mx-auto w-full max-w-[360px]" dir="ltr">
+        <div className="relative w-full h-[720px]">
+          <svg
+            viewBox="0 0 360 720"
+            className="absolute inset-0 h-full w-full overflow-visible pointer-events-none"
+            aria-hidden="true"
+          >
+            <defs>
+              <filter id="mobile-circuit-bloom" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="2.2" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            {/* Right-Side Bundled S-Curves: Top 6 Services -> Right Pins of Center Hexagon */}
+            {LEFT_NODES.map((node, i) => {
+              const d = mobileTopToHexPath(i);
+              return (
+                <g key={node.id}>
+                  <path
+                    d={d}
+                    fill="none"
+                    className="stroke-slate-300 dark:stroke-white/[0.12]"
+                    strokeWidth="1.15"
+                  />
+                  <motion.path
+                    d={d}
+                    fill="none"
+                    stroke={node.beamEnd}
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    filter="url(#mobile-circuit-bloom)"
+                    strokeDasharray="42 420"
+                    initial={{ strokeDashoffset: 462 }}
+                    animate={{ strokeDashoffset: -462 }}
+                    transition={{
+                      duration: node.duration,
+                      repeat: Infinity,
+                      ease: "linear",
+                      delay: node.delay,
+                    }}
+                  />
+                  {/* Hexagon Right Pin */}
+                  <rect
+                    x={244}
+                    y={M_HEX_R_Y[i] - 3}
+                    width={9}
+                    height={6}
+                    rx={2}
+                    className="fill-slate-400/75 dark:fill-slate-400/50"
+                  />
+                </g>
+              );
+            })}
+
+            {/* Left-Side Bundled S-Curves: Left Pins of Center Hexagon -> Bottom 3 Guarantees */}
+            {RIGHT_NODES.map((node, i) => {
+              const d = mobileHexToBotPath(i);
+              return (
+                <g key={node.id}>
+                  <path
+                    d={d}
+                    fill="none"
+                    className="stroke-slate-300 dark:stroke-white/[0.12]"
+                    strokeWidth="1.15"
+                  />
+                  <motion.path
+                    d={d}
+                    fill="none"
+                    stroke={node.beamEnd}
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    filter="url(#mobile-circuit-bloom)"
+                    strokeDasharray="42 360"
+                    initial={{ strokeDashoffset: 402 }}
+                    animate={{ strokeDashoffset: -402 }}
+                    transition={{
+                      duration: node.duration,
+                      repeat: Infinity,
+                      ease: "linear",
+                      delay: node.delay,
+                    }}
+                  />
+                  {/* Hexagon Left Pin */}
+                  <rect
+                    x={107}
+                    y={M_HEX_L_Y[i] - 3}
+                    width={9}
+                    height={6}
+                    rx={2}
+                    className="fill-slate-400/75 dark:fill-slate-400/50"
+                  />
+                </g>
+              );
+            })}
+          </svg>
+
+          {/* Top 6 Service Bars (Left-aligned, right connector dot) */}
+          {LEFT_NODES.map((node, i) => (
             <div
               key={node.id}
-              className="rounded-xl border border-slate-200/90 bg-white/85 px-3 py-2.5 flex items-center justify-between gap-2 dark:border-white/[0.08] dark:bg-[#0d1424]/90"
+              style={{ top: M_TOP_Y[i] - 18 }}
+              className="absolute left-0 w-[256px] h-[36px] rounded-xl border border-slate-200/90 bg-white/90 px-3.5 flex items-center justify-between shadow-sm backdrop-blur-md dark:border-white/[0.09] dark:bg-[#0d1424]/90"
             >
-              <span className="text-[11px] font-bold text-slate-800 dark:text-slate-100 truncate">
+              <span className="flex-1 text-center text-xs font-bold text-slate-800 dark:text-slate-100">
                 {lang === "ar" ? node.ar : node.en}
               </span>
               <span
-                className="h-2 w-2 rounded-full shrink-0"
-                style={{ backgroundColor: node.dot }}
+                className="h-2 w-2 rounded-full shrink-0 shadow-[0_0_8px_currentColor]"
+                style={{ backgroundColor: node.dot, color: node.dot }}
               />
             </div>
           ))}
-        </div>
 
-        {/* Upper Converging Curved SVG Laser Beams into 3D Hexagon */}
-        <svg viewBox="0 0 320 74" className="w-full max-w-[320px] h-[74px] overflow-visible" aria-hidden="true">
-          <defs>
-            <filter id="mobile-beam-glow" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="2" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-          {[
-            { d: "M 42 0 C 42 40, 134 34, 134 74", color: "#e2e8f0", delay: 0.1 },
-            { d: "M 105 0 C 105 38, 148 34, 148 74", color: "#fbbf24", delay: 0.9 },
-            { d: "M 215 0 C 215 38, 172 34, 172 74", color: "#38bdf8", delay: 1.7 },
-            { d: "M 278 0 C 278 40, 186 34, 186 74", color: "#67e8f9", delay: 2.3 },
-          ].map((beam, idx) => (
-            <g key={idx}>
-              <path
-                d={beam.d}
-                fill="none"
-                className="stroke-slate-300 dark:stroke-white/[0.12]"
-                strokeWidth="1.2"
-              />
-              <motion.path
-                d={beam.d}
-                fill="none"
-                stroke={beam.color}
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                filter="url(#mobile-beam-glow)"
-                strokeDasharray="24 140"
-                initial={{ strokeDashoffset: 164 }}
-                animate={{ strokeDashoffset: -164 }}
-                transition={{
-                  duration: 2.4,
-                  repeat: Infinity,
-                  ease: "linear",
-                  delay: beam.delay,
-                }}
-              />
-            </g>
-          ))}
-        </svg>
+          {/* Center Animated 3D Hexagon Cube Core */}
+          <div className="absolute left-1/2 top-[414px] -translate-x-1/2 -translate-y-1/2 w-[144px] h-[164px]">
+            <IsometricHexCore idPrefix="mob" />
+          </div>
 
-        {/* Center 3D Hexagon Cube Core */}
-        <motion.div
-          animate={{ y: [-2, 2, -2] }}
-          transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-          className="w-[126px] h-[144px] -my-2"
-        >
-          <IsometricHexCore />
-        </motion.div>
-
-        {/* Lower Diverging Curved SVG Laser Beams out to 3 Guarantees */}
-        <svg viewBox="0 0 320 70" className="w-full max-w-[320px] h-[70px] overflow-visible" aria-hidden="true">
-          {[
-            { d: "M 142 0 C 142 36, 56 32, 56 70", color: "#e2e8f0", delay: 0.4 },
-            { d: "M 160 0 L 160 70", color: "#38bdf8", delay: 1.2 },
-            { d: "M 178 0 C 178 36, 264 32, 264 70", color: "#fbbf24", delay: 2.0 },
-          ].map((beam, idx) => (
-            <g key={idx}>
-              <path
-                d={beam.d}
-                fill="none"
-                className="stroke-slate-300 dark:stroke-white/[0.12]"
-                strokeWidth="1.2"
-              />
-              <motion.path
-                d={beam.d}
-                fill="none"
-                stroke={beam.color}
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                filter="url(#mobile-beam-glow)"
-                strokeDasharray="24 130"
-                initial={{ strokeDashoffset: 154 }}
-                animate={{ strokeDashoffset: -154 }}
-                transition={{
-                  duration: 2.3,
-                  repeat: Infinity,
-                  ease: "linear",
-                  delay: beam.delay,
-                }}
-              />
-            </g>
-          ))}
-        </svg>
-
-        {/* Bottom 3 Guarantee Pills */}
-        <div className="grid grid-cols-1 gap-2 w-full">
-          {RIGHT_NODES.map((node) => (
+          {/* Bottom 3 Guarantee Bars (Right-aligned, left connector dot) */}
+          {RIGHT_NODES.map((node, i) => (
             <div
               key={node.id}
-              className="rounded-xl border border-slate-200/90 bg-white/90 px-4 py-2.5 flex items-center justify-between gap-2 dark:border-white/[0.09] dark:bg-[#0d1424]/90"
+              style={{ top: M_BOT_Y[i] - 19 }}
+              className="absolute right-0 w-[256px] h-[38px] rounded-xl border border-slate-200/90 bg-white/90 px-3.5 flex items-center justify-between shadow-sm backdrop-blur-md dark:border-white/[0.09] dark:bg-[#0d1424]/90"
             >
               <span
-                className="h-2 w-2 rounded-full shrink-0"
-                style={{ backgroundColor: node.dot }}
+                className="h-2 w-2 rounded-full shrink-0 shadow-[0_0_8px_currentColor]"
+                style={{ backgroundColor: node.dot, color: node.dot }}
               />
               <span className="flex-1 text-center text-xs font-bold text-slate-800 dark:text-slate-100">
                 {lang === "ar" ? node.ar : node.en}
               </span>
-              <span className="w-2" />
             </div>
           ))}
         </div>
