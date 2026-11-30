@@ -1,6 +1,6 @@
-import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
 import fs from "node:fs";
+import type { DatabaseSync as DatabaseSyncType } from "node:sqlite";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 if (!fs.existsSync(DATA_DIR)) {
@@ -91,12 +91,14 @@ export interface ContactMessage {
   is_read: number;
 }
 
-let dbInstance: DatabaseSync | null = null;
+let dbInstance: DatabaseSyncType | null = null;
 
-export function getDb(): DatabaseSync {
+export function getDb(): DatabaseSyncType {
   if (dbInstance) return dbInstance;
 
-  const db = new DatabaseSync(DB_PATH);
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { DatabaseSync } = require("node:sqlite");
+  const db = new DatabaseSync(DB_PATH) as DatabaseSyncType;
 
   db.exec(`
     CREATE TABLE IF NOT EXISTS profile (

@@ -4,7 +4,7 @@ import type {
   SkillItem,
   ProjectItem,
   ExperienceItem,
-} from "@/lib/db";
+} from "@/lib/types";
 import { FALLBACK_PORTFOLIO_DATA } from "@/lib/staticFallback";
 import { isSupabaseConfigured, supabaseRequest } from "@/lib/supabase";
 import { isAdminAuthenticated } from "@/lib/adminAuth";

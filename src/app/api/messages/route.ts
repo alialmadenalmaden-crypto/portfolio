@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import type { ContactMessage } from "@/lib/db";
+import type { ContactMessage } from "@/lib/types";
 import { isSupabaseConfigured, supabaseRequest } from "@/lib/supabase";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
 

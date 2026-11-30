@@ -125,6 +125,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     refreshData();
   }, [refreshData]);
 
+  useEffect(() => {
+    if (typeof document !== "undefined" && data?.profile) {
+      const p = data.profile;
+      const n = lang === "ar" ? p.name_ar : p.name_en;
+      const t = lang === "ar" ? p.title_ar : p.title_en;
+      document.title = `${n} | ${t}`;
+    }
+  }, [data, lang]);
+
   // Global Keyboard Shortcut: Escape to close active case study modal
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
