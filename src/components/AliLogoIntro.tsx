@@ -2,26 +2,30 @@
 
 import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
+import {
+  PATH_OUTER_AL,
+  PATH_INNER_TRI,
+  PATH_UPPER_L,
+  PATH_SLANT_I,
+  FILL_OUTER_AL,
+  FILL_INNER_TRI,
+  FILL_UPPER_L,
+  FILL_SLANT_I,
+} from "@/lib/aliLogoPaths";
 
 interface AliLogoIntroProps {
+  /** Whether underlying portfolio data & assets have finished loading */
+  isReady?: boolean;
+  /** Smooth fade-in when triggered after slow-network threshold */
+  fadeIn?: boolean;
   onComplete: () => void;
 }
 
-// Exact polygon geometry measured pixel-for-pixel from public/images/ali-logo.jpg (1024x1024 space)
-const PATH_OUTER_AL =
-  "M 413 419 L 522 596 L 711 596 L 736 637 L 499 637 L 414 497 L 329 637 L 282 637 Z";
-const PATH_INNER_TRI = "M 413 526 L 445 580 L 381 580 Z";
-const PATH_UPPER_L =
-  "M 446 366 L 553 541 L 613 541 L 636 580 L 529 580 L 423 404 Z";
-const PATH_SLANT_I = "M 568 436 L 614 436 L 701 580 L 656 580 Z";
-
-// Exact path-direction fill centerlines (strictly clipped inside the exact original polygons)
-const FILL_OUTER_AL = "M 304 640 L 413.5 458 L 510 616.5 L 742 616.5";
-const FILL_INNER_TRI = "M 413 588 L 413 518";
-const FILL_UPPER_L = "M 434 385 L 541 560.5 L 638 560.5";
-const FILL_SLANT_I = "M 591 434 L 679 582";
-
-export function AliLogoIntro({ onComplete }: AliLogoIntroProps) {
+export function AliLogoIntro({
+  isReady = true,
+  fadeIn = false,
+  onComplete,
+}: AliLogoIntroProps) {
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const logoWrapRef = useRef<HTMLDivElement | null>(null);
   const dotRef = useRef<SVGCircleElement | null>(null);
@@ -33,6 +37,50 @@ export function AliLogoIntro({ onComplete }: AliLogoIntroProps) {
 
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
+
+  const isReadyRef = useRef(isReady);
+  isReadyRef.current = isReady;
+
+  const revealedRef = useRef(false);
+  const exitingRef = useRef(false);
+  const sheenLoopRef = useRef<gsap.core.Timeline | null>(null);
+  const exitTweenRef = useRef<gsap.core.Timeline | null>(null);
+
+  const runSmoothExit = (delaySeconds = 0.28) => {
+    if (exitingRef.current || !overlayRef.current || !logoWrapRef.current) return;
+    exitingRef.current = true;
+
+    if (sheenLoopRef.current) {
+      sheenLoopRef.current.kill();
+      sheenLoopRef.current = null;
+    }
+
+    exitTweenRef.current = gsap
+      .timeline({
+        onComplete: () => onCompleteRef.current(),
+      })
+      .to(
+        logoWrapRef.current,
+        {
+          scale: 1.03,
+          opacity: 0,
+          duration: 0.44,
+          delay: delaySeconds,
+          ease: "power2.inOut",
+        },
+        0
+      )
+      .to(
+        overlayRef.current,
+        {
+          opacity: 0,
+          duration: 0.5,
+          delay: delaySeconds,
+          ease: "power2.inOut",
+        },
+        0
+      );
+  };
 
   useEffect(() => {
     const prefersReducedMotion =
@@ -50,16 +98,21 @@ export function AliLogoIntro({ onComplete }: AliLogoIntroProps) {
         (el): el is SVGPathElement => el !== null
       );
 
+      if (fadeIn && overlayRef.current) {
+        gsap.fromTo(
+          overlayRef.current,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.22, ease: "power1.out" }
+        );
+      }
+
       if (prefersReducedMotion) {
         gsap.set([...solidShapes, dotRef.current], { opacity: 1, scale: 1 });
         gsap.set(outlines, { opacity: 0 });
-        gsap.to(overlayRef.current, {
-          opacity: 0,
-          duration: 0.45,
-          delay: 0.55,
-          ease: "power2.inOut",
-          onComplete: () => onCompleteRef.current(),
-        });
+        revealedRef.current = true;
+        if (isReadyRef.current) {
+          runSmoothExit(0.45);
+        }
         return;
       }
 
@@ -92,7 +145,33 @@ export function AliLogoIntro({ onComplete }: AliLogoIntroProps) {
 
       const tl = gsap.timeline({
         defaults: { ease: "power2.inOut" },
-        onComplete: () => onCompleteRef.current(),
+        onComplete: () => {
+          revealedRef.current = true;
+          if (isReadyRef.current) {
+            // Fast / normal load: hold briefly then smoothly transition to homepage
+            runSmoothExit(0.32);
+          } else {
+            // Slow network: hold completed original logo & pulse subtle light sweep until ready
+            sheenLoopRef.current = gsap
+              .timeline({ repeat: -1, repeatDelay: 0.9 })
+              .set(sheenRectRef.current, { x: 0, opacity: 0 })
+              .to(
+                sheenRectRef.current,
+                { opacity: 0.78, duration: 0.1, ease: "none" },
+                0
+              )
+              .to(
+                sheenRectRef.current,
+                { x: 650, duration: 0.62, ease: "power2.inOut" },
+                0
+              )
+              .to(
+                sheenRectRef.current,
+                { opacity: 0, duration: 0.12, ease: "none" },
+                0.5
+              );
+          }
+        },
       });
 
       // 1. Clean background breath (0.00s - 0.14s)
@@ -124,7 +203,7 @@ export function AliLogoIntro({ onComplete }: AliLogoIntroProps) {
         );
       });
 
-      // Lock crisp solid vector geometry once strokes finish (1.10s - 1.42s)
+      // Lock crisp solid vector geometry once strokes finish (1.14s - 1.42s)
       tl.to(
         solidShapes,
         {
@@ -184,30 +263,29 @@ export function AliLogoIntro({ onComplete }: AliLogoIntroProps) {
           },
           1.96
         );
-
-      // 7 & 8. Brief hold (~0.34s), then smooth transition to portfolio homepage (2.38s - 2.86s)
-      tl.to(
-        logoWrapRef.current,
-        {
-          scale: 1.03,
-          opacity: 0,
-          duration: 0.42,
-          ease: "power2.inOut",
-        },
-        2.38
-      ).to(
-        overlayRef.current,
-        {
-          opacity: 0,
-          duration: 0.48,
-          ease: "power2.inOut",
-        },
-        2.38
-      );
     }, overlayRef);
 
-    return () => ctx.revert();
-  }, []);
+    // Safety fallback so slow or stalled network requests never trap the viewport indefinitely
+    const safetyTimer = window.setTimeout(() => {
+      if (!exitingRef.current) {
+        runSmoothExit(0);
+      }
+    }, 15000);
+
+    return () => {
+      window.clearTimeout(safetyTimer);
+      if (sheenLoopRef.current) sheenLoopRef.current.kill();
+      if (exitTweenRef.current) exitTweenRef.current.kill();
+      ctx.revert();
+    };
+  }, [fadeIn]);
+
+  // If intro finished drawing while network was slow, exit cleanly the moment loading completes
+  useEffect(() => {
+    if (isReady && revealedRef.current && !exitingRef.current) {
+      runSmoothExit(0.18);
+    }
+  }, [isReady]);
 
   const shapes = [
     {
@@ -240,11 +318,12 @@ export function AliLogoIntro({ onComplete }: AliLogoIntroProps) {
     <div
       ref={overlayRef}
       role="status"
-      aria-label="Ali Almaden Logo Intro"
+      aria-live="polite"
+      aria-label="Ali Almaden Loading Screen"
       className="fixed inset-0 z-[200] flex items-center justify-center overflow-hidden select-none"
       style={{
         background:
-          "radial-gradient(circle at 50% 46%, #f8fafd 0%, #eef2f7 52%, #e4eaf2 100%)",
+          "linear-gradient(180deg, #EDF4F8 0%, #DCE5EB 54%, #C6CFDB 100%)",
       }}
     >
       <div
@@ -304,6 +383,7 @@ export function AliLogoIntro({ onComplete }: AliLogoIntroProps) {
                   strokeWidth={shape.strokeW}
                   strokeLinecap="square"
                   strokeLinejoin="miter"
+                  style={{ opacity: 0 }}
                 />
               </g>
             ))}
@@ -319,6 +399,7 @@ export function AliLogoIntro({ onComplete }: AliLogoIntroProps) {
                 }}
                 d={shape.d}
                 fill="#0F172A"
+                style={{ opacity: 0 }}
               />
             ))}
           </g>
@@ -337,6 +418,7 @@ export function AliLogoIntro({ onComplete }: AliLogoIntroProps) {
                 strokeWidth="2.4"
                 strokeLinejoin="miter"
                 strokeLinecap="square"
+                style={{ opacity: 0 }}
               />
             ))}
           </g>
@@ -348,6 +430,7 @@ export function AliLogoIntro({ onComplete }: AliLogoIntroProps) {
             cy="407"
             r="17.5"
             fill="#D99B26"
+            style={{ opacity: 0 }}
           />
 
           {/* Subtle Diagonal Specular Light Sweep Locked to Exact Logo Silhouette */}
@@ -360,6 +443,7 @@ export function AliLogoIntro({ onComplete }: AliLogoIntroProps) {
                 width="150"
                 height="380"
                 fill="url(#ali-light-sweep)"
+                style={{ opacity: 0 }}
               />
             </g>
           </g>

@@ -6,23 +6,66 @@ import { Film } from "lucide-react";
 import { AliLogoIntro } from "@/components/AliLogoIntro";
 
 export function CinematicDirector() {
-  const { lang, theme } = useApp();
+  const { lang, theme, loading } = useApp();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [showIntro, setShowIntro] = useState(true);
+  const [fadeInIntro, setFadeInIntro] = useState(false);
   const [introKey, setIntroKey] = useState(0);
+  const [assetsReady, setAssetsReady] = useState(false);
+  const [manualReplay, setManualReplay] = useState(false);
 
-  // 1. Show animated original logo intro once per session
+  const loadingRef = useRef(loading);
+  loadingRef.current = loading;
+
+  // Track initial document/assets readiness with a safe ceiling for slow connections
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    if (document.readyState === "complete") {
+      setAssetsReady(true);
+      return;
+    }
+
+    const markReady = () => setAssetsReady(true);
+    window.addEventListener("load", markReady, { once: true });
+    const fallbackTimer = window.setTimeout(markReady, 3000);
+
+    return () => {
+      window.removeEventListener("load", markReady);
+      window.clearTimeout(fallbackTimer);
+    };
+  }, []);
+
+  // 1. Show animated original logo on first visit OR whenever loading is slow
   useEffect(() => {
     const alreadySeen = sessionStorage.getItem("cinema_intro_seen");
-    if (alreadySeen === "1") {
-      setShowIntro(false);
+    if (alreadySeen !== "1") {
+      setShowIntro(true);
+      setFadeInIntro(false);
+      return;
     }
+
+    setShowIntro(false);
+
+    // If internet is slow and data is still loading after 180ms, show the logo loading screen
+    const slowNetTimer = window.setTimeout(() => {
+      if (loadingRef.current) {
+        setFadeInIntro(true);
+        setIntroKey((prev) => prev + 1);
+        setShowIntro(true);
+      }
+    }, 180);
+
+    return () => window.clearTimeout(slowNetTimer);
   }, []);
 
   const handleIntroComplete = useCallback(() => {
     sessionStorage.setItem("cinema_intro_seen", "1");
+    setManualReplay(false);
+    setFadeInIntro(false);
     setShowIntro(false);
   }, []);
+
+  const isPageReady = manualReplay || (!loading && assetsReady);
 
   // 2. Global Cursor Spotlight CSS Variables (--mouse-x, --mouse-y)
   useEffect(() => {
@@ -141,6 +184,8 @@ export function CinematicDirector() {
   }, [theme]);
 
   const replayIntro = () => {
+    setManualReplay(true);
+    setFadeInIntro(false);
     setIntroKey((prev) => prev + 1);
     setShowIntro(true);
   };
@@ -175,9 +220,14 @@ export function CinematicDirector() {
         <span>{lang === "ar" ? "مشهد البداية" : "Replay Intro"}</span>
       </button>
 
-      {/* 4. Exact Original ALI Logo GSAP Intro Preloader */}
+      {/* 4. Exact Original ALI Logo GSAP Loading & Intro Screen */}
       {showIntro && (
-        <AliLogoIntro key={introKey} onComplete={handleIntroComplete} />
+        <AliLogoIntro
+          key={introKey}
+          isReady={isPageReady}
+          fadeIn={fadeInIntro}
+          onComplete={handleIntroComplete}
+        />
       )}
     </>
   );
