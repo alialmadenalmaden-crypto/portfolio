@@ -6,6 +6,8 @@ import type { ContactMessage, ProfileData } from "@/lib/db";
 import {
   resolveAvatarUrl,
   parseCustomSocials,
+  isLegacyDummySocialUrl,
+  normalizeSocialUrl,
   type CustomSocialItem,
 } from "@/lib/media";
 import { SocialPlatformIcon } from "@/components/SocialPlatformIcon";
@@ -243,7 +245,7 @@ export default function AdminDashboardPage() {
       id: `custom-${Date.now()}`,
       platform: newSocial.platform,
       label: newSocial.label.trim() || platformLabels[newSocial.platform] || "Social",
-      url: newSocial.url.trim(),
+      url: normalizeSocialUrl(newSocial.platform, newSocial.url),
       iconUrl: newSocial.iconUrl.trim() || undefined,
     };
     const updated = [...customSocials, nextItem];
@@ -286,9 +288,38 @@ export default function AdminDashboardPage() {
     );
   };
 
+  const handleClearStandardSocials = async () => {
+    if (!profileForm) return;
+    const nextProfile: ProfileData = {
+      ...profileForm,
+      github_url: "",
+      linkedin_url: "",
+      whatsapp_url: "",
+      telegram_url: "",
+      instagram_url: "",
+      facebook_url: "",
+    };
+    setProfileForm(nextProfile);
+    await persistProfileQuick(
+      nextProfile,
+      lang === "ar"
+        ? "تم حذف جميع الروابط الوهمية والقديمة بنجاح!"
+        : "Cleared all legacy social links!"
+    );
+  };
+
   useEffect(() => {
     if (data?.profile) {
-      setProfileForm({ ...data.profile });
+      const p = data.profile;
+      setProfileForm({
+        ...p,
+        github_url: isLegacyDummySocialUrl(p.github_url) ? "" : p.github_url,
+        linkedin_url: isLegacyDummySocialUrl(p.linkedin_url) ? "" : p.linkedin_url,
+        whatsapp_url: isLegacyDummySocialUrl(p.whatsapp_url) ? "" : p.whatsapp_url,
+        telegram_url: isLegacyDummySocialUrl(p.telegram_url) ? "" : p.telegram_url,
+        instagram_url: isLegacyDummySocialUrl(p.instagram_url) ? "" : p.instagram_url,
+        facebook_url: isLegacyDummySocialUrl(p.facebook_url) ? "" : p.facebook_url,
+      });
     }
   }, [data]);
 
@@ -1128,13 +1159,26 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="pt-4 border-t border-slate-200/70 dark:border-white/[0.08]">
-            <div className="flex items-center gap-2 mb-4">
-              <Globe className="h-4 w-4 text-theme-accent" />
-              <span className="text-sm font-bold text-slate-900 dark:text-white">
-                {lang === "ar"
-                  ? "روابط حساباتك على المنصات (تتحدث فوراً في الشريط العلوي، الرئيسي، والفوتر):"
-                  : "Social Platform URLs (Updated across Navbar, Hero, and Footer):"}
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div className="flex items-center gap-2">
+                <Globe className="h-4 w-4 text-theme-accent" />
+                <span className="text-sm font-bold text-slate-900 dark:text-white">
+                  {lang === "ar"
+                    ? "روابط حساباتك الأساسية (اختياري):"
+                    : "Primary Social URLs (Optional):"}
+                </span>
+              </div>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={handleClearStandardSocials}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-red-500/25 bg-red-500/10 px-3 py-1.5 text-[11px] font-bold text-red-600 hover:bg-red-500/20 dark:text-red-300"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>
+                  {lang === "ar" ? "حذف الروابط القديمة/الوهمية" : "Clear Legacy Links"}
+                </span>
+              </button>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -1277,9 +1321,9 @@ export default function AdminDashboardPage() {
                 />
 
                 <input
-                  type="url"
+                  type="text"
                   dir="ltr"
-                  placeholder={lang === "ar" ? "رابط الحساب (https://...)" : "Account URL (https://...)"}
+                  placeholder={lang === "ar" ? "رابط الحساب أو اسم المستخدم (مثال: eng_ali1 أو https://...)" : "URL or username (e.g. eng_ali1 or https://...)"}
                   value={newSocial.url}
                   onChange={(e) =>
                     setNewSocial({ ...newSocial, url: e.target.value })
@@ -1307,7 +1351,7 @@ export default function AdminDashboardPage() {
                     />
                   </div>
                   <input
-                    type="url"
+                    type="text"
                     dir="ltr"
                     placeholder={
                       lang === "ar"
@@ -1361,7 +1405,7 @@ export default function AdminDashboardPage() {
                       </div>
 
                       <input
-                        type="url"
+                        type="text"
                         dir="ltr"
                         placeholder={
                           lang === "ar"

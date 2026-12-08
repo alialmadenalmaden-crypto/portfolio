@@ -66,6 +66,76 @@ export function parseCustomSocials(raw?: string | null): CustomSocialItem[] {
   return [];
 }
 
+const LEGACY_DUMMY_SOCIAL_URLS = new Set([
+  "https://github.com",
+  "https://linkedin.com",
+  "https://wa.me/966501234567",
+  "https://t.me/alimansour_dev",
+  "https://instagram.com",
+  "https://facebook.com",
+]);
+
+export function isLegacyDummySocialUrl(url?: string | null): boolean {
+  if (!url) return false;
+  const normalized = url.trim().toLowerCase().replace(/\/+$/, "");
+  return LEGACY_DUMMY_SOCIAL_URLS.has(normalized);
+}
+
+export function normalizeSocialUrl(platform: string, rawUrl?: string | null): string {
+  const val = (rawUrl || "").trim();
+  if (!val) return "";
+
+  const lower = val.toLowerCase();
+  if (
+    lower.startsWith("http://") ||
+    lower.startsWith("https://") ||
+    lower.startsWith("mailto:") ||
+    lower.startsWith("tel:")
+  ) {
+    return val;
+  }
+
+  if (val.includes("@") && !val.startsWith("@") && val.includes(".")) {
+    return `mailto:${val}`;
+  }
+
+  if (val.includes(".") && !val.startsWith("@") && !val.includes(" ")) {
+    return `https://${val}`;
+  }
+
+  const handle = val.replace(/^@+/, "");
+  const key = platform.toLowerCase();
+  switch (key) {
+    case "instagram":
+      return `https://instagram.com/${handle}`;
+    case "x":
+    case "twitter":
+      return `https://x.com/${handle}`;
+    case "telegram":
+      return `https://t.me/${handle}`;
+    case "whatsapp": {
+      const digits = handle.replace(/[^\d]/g, "");
+      return digits ? `https://wa.me/${digits}` : `https://wa.me/${handle}`;
+    }
+    case "tiktok":
+      return `https://www.tiktok.com/@${handle}`;
+    case "snapchat":
+      return `https://www.snapchat.com/add/${handle}`;
+    case "youtube":
+      return `https://www.youtube.com/@${handle}`;
+    case "github":
+      return `https://github.com/${handle}`;
+    case "linkedin":
+      return `https://www.linkedin.com/in/${handle}`;
+    case "facebook":
+      return `https://www.facebook.com/${handle}`;
+    case "email":
+      return `mailto:${val}`;
+    default:
+      return `https://${val}`;
+  }
+}
+
 export function getAllSocialLinks(profile?: ProfileData | null): ResolvedSocialLink[] {
   if (!profile) {
     return [];
@@ -82,25 +152,27 @@ export function getAllSocialLinks(profile?: ProfileData | null): ResolvedSocialL
 
   const list: ResolvedSocialLink[] = [];
   for (const item of standard) {
-    if (item.url && item.url.trim().length > 0) {
+    if (item.url && item.url.trim().length > 0 && !isLegacyDummySocialUrl(item.url)) {
       list.push({
         id: item.id,
         platform: item.platform,
         label: item.label,
-        url: item.url.trim(),
+        url: normalizeSocialUrl(item.platform, item.url),
       });
     }
   }
 
   const customs = parseCustomSocials(profile.custom_socials);
   for (const c of customs) {
-    list.push({
-      id: c.id || `${c.platform}-${c.url}`,
-      platform: c.platform || "website",
-      label: c.label || c.platform || "Link",
-      url: c.url.trim(),
-      iconUrl: typeof c.iconUrl === "string" && c.iconUrl.trim() ? c.iconUrl.trim() : undefined,
-    });
+    if (!isLegacyDummySocialUrl(c.url)) {
+      list.push({
+        id: c.id || `${c.platform}-${c.url}`,
+        platform: c.platform || "website",
+        label: c.label || c.platform || "Link",
+        url: normalizeSocialUrl(c.platform || "website", c.url),
+        iconUrl: typeof c.iconUrl === "string" && c.iconUrl.trim() ? c.iconUrl.trim() : undefined,
+      });
+    }
   }
 
   return list;
