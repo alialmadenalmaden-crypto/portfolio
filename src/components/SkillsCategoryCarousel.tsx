@@ -654,11 +654,12 @@ export function SkillsCategoryCarousel({
     if (!el) return;
     pauseTemporarily();
     const half = el.scrollWidth / 2;
-    if (direction === "left" && el.scrollLeft < 40 && half > 0) {
+    const step = 240;
+    if (direction === "left" && el.scrollLeft < step && half > 0) {
       el.scrollLeft += half;
     }
     el.scrollBy({
-      left: direction === "left" ? -260 : 260,
+      left: direction === "left" ? -step : step,
       behavior: "smooth",
     });
   };
@@ -764,36 +765,47 @@ export function SkillsCategoryCarousel({
 
       {/* 2. INFINITE HORIZONTAL TECHNOLOGY CAROUSEL FOR SELECTED CATEGORY */}
       <div
-        className="cinema-card p-4 sm:p-6 space-y-4 overflow-hidden"
+        className="w-full max-w-full cinema-card p-5 sm:p-7 space-y-5 overflow-hidden"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span
-              className="h-2.5 w-2.5 rounded-full shrink-0"
-              style={{ backgroundColor: activeCategory.accentHex }}
-            />
-            <span
-              dir="ltr"
-              className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white"
-            >
-              {activeCategory.title}
+        {/* Balanced Header Bar: Title + Count Pill | Unified Controls */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200/70 dark:border-white/[0.08]">
+          <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+            <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-slate-100/90 px-3.5 py-1.5 dark:border-white/[0.1] dark:bg-white/[0.05]">
+              <span
+                className="h-2.5 w-2.5 rounded-full shrink-0"
+                style={{ backgroundColor: activeCategory.accentHex }}
+              />
+              <span
+                dir="ltr"
+                className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate"
+              >
+                {activeCategory.title}
+              </span>
             </span>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              •{" "}
+
+            <span className="rounded-full border border-slate-200/80 bg-white/80 px-3 py-1 font-mono text-[11px] font-semibold text-slate-600 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-300">
               {lang === "ar"
                 ? `${sectionTechnologies.length} تقنيات`
-                : `${sectionTechnologies.length} Technologies`}
+                : `${sectionTechnologies.length} Tech`}
             </span>
           </div>
 
-          <div className="flex items-center gap-2" dir="ltr">
+          <div className="flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-slate-100/70 p-1 dark:border-white/[0.08] dark:bg-white/[0.04] shrink-0" dir="ltr">
+            <button
+              type="button"
+              onClick={() => handleManualScroll("left")}
+              aria-label={lang === "ar" ? "تحريك لليسار" : "Scroll left"}
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-slate-700 shadow-sm transition hover:bg-white dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.14]"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
             <button
               type="button"
               onClick={() => setIsPaused((p) => !p)}
               aria-label={isPaused ? "Resume carousel" : "Pause carousel"}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200/90 bg-white/80 text-slate-600 transition hover:text-slate-950 dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-slate-300 dark:hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-slate-600 shadow-sm transition hover:text-slate-950 dark:bg-white/[0.06] dark:text-slate-300 dark:hover:text-white"
             >
               {isPaused ? (
                 <Play className="h-3.5 w-3.5" />
@@ -803,23 +815,16 @@ export function SkillsCategoryCarousel({
             </button>
             <button
               type="button"
-              onClick={() => handleManualScroll("left")}
-              aria-label={lang === "ar" ? "تحريك لليسار" : "Scroll left"}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200/90 bg-white/80 text-slate-700 transition hover:bg-slate-100 dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/[0.12]"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
               onClick={() => handleManualScroll("right")}
               aria-label={lang === "ar" ? "تحريك لليمين" : "Scroll right"}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200/90 bg-white/80 text-slate-700 transition hover:bg-slate-100 dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/[0.12]"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-slate-700 shadow-sm transition hover:bg-white dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.14]"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         </div>
 
+        {/* Soft Edge-Faded Carousel Viewport Matching Main Container Width */}
         <AnimatePresence mode="wait">
           <motion.div
             key={activeCategory.id}
@@ -827,13 +832,20 @@ export function SkillsCategoryCarousel({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className="relative w-full overflow-hidden rounded-2xl"
+            style={{
+              maskImage:
+                "linear-gradient(to right, transparent 0%, black 3.5%, black 96.5%, transparent 100%)",
+              WebkitMaskImage:
+                "linear-gradient(to right, transparent 0%, black 3.5%, black 96.5%, transparent 100%)",
+            }}
           >
             <div
               ref={trackRef}
               dir="ltr"
               onTouchStart={() => setIsPaused(true)}
               onTouchEnd={pauseTemporarily}
-              className="flex items-center gap-3.5 overflow-x-auto pb-1 select-none cursor-grab active:cursor-grabbing touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="flex items-stretch gap-4 overflow-x-auto px-4 sm:px-5 py-1.5 select-none cursor-grab active:cursor-grabbing touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {carouselTrackItems.map((tech, idx) => {
                 const matchedId = findMatchingSkillId(tech.name);
@@ -846,18 +858,18 @@ export function SkillsCategoryCarousel({
                         onSelectMatchingSkill(matchedId);
                       }
                     }}
-                    className={`group/tech flex items-center gap-3.5 rounded-2xl border border-slate-200/90 bg-white/90 px-4 py-3 text-left shadow-sm transition hover:border-slate-300 hover:bg-white dark:border-white/[0.1] dark:bg-[#0d1322]/90 dark:hover:border-white/[0.25] shrink-0 min-w-[205px] ${
+                    className={`group/tech flex h-[74px] w-[212px] sm:w-[224px] items-center gap-3.5 rounded-2xl border border-slate-200/90 bg-white/90 px-4 py-3 text-left shadow-sm transition-all duration-300 hover:border-slate-300 hover:bg-white hover:shadow-md dark:border-white/[0.1] dark:bg-[#0d1322]/90 dark:hover:border-white/[0.24] dark:hover:bg-[#11192e] shrink-0 ${
                       matchedId !== null ? "cursor-pointer" : "cursor-default"
                     }`}
                   >
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-100/90 dark:border-white/[0.08] dark:bg-[#11182b] transition-transform duration-300 group-hover/tech:scale-105">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-100/90 dark:border-white/[0.08] dark:bg-[#131b30] transition-transform duration-300 group-hover/tech:scale-105">
                       {tech.renderIcon()}
                     </div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
                         {tech.name}
                       </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
                         {lang === "ar" ? tech.subtitleAr : tech.subtitleEn}
                       </p>
                     </div>
