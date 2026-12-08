@@ -1,52 +1,27 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { Film } from "lucide-react";
+import { AliLogoIntro } from "@/components/AliLogoIntro";
 
 export function CinematicDirector() {
-  const { lang, theme, data } = useApp();
+  const { lang, theme } = useApp();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [showIntro, setShowIntro] = useState(true);
-  const [progress, setProgress] = useState(0);
+  const [introKey, setIntroKey] = useState(0);
 
-  const profileName = data?.profile
-    ? lang === "ar"
-      ? data.profile.name_ar
-      : data.profile.name_en
-    : "";
-
-  // 1. Fast, smooth 1.4s Cinematic Opening Scene Counter
+  // 1. Show animated original logo intro once per session
   useEffect(() => {
     const alreadySeen = sessionStorage.getItem("cinema_intro_seen");
     if (alreadySeen === "1") {
       setShowIntro(false);
-      setProgress(100);
-      return;
     }
+  }, []);
 
-    let frameId: number;
-    const duration = 1350;
-    const start = performance.now();
-
-    const tick = (now: number) => {
-      const elapsed = now - start;
-      const pct = Math.min(100, Math.round((elapsed / duration) * 100));
-      setProgress(pct);
-
-      if (elapsed < duration) {
-        frameId = requestAnimationFrame(tick);
-      } else {
-        setTimeout(() => {
-          setShowIntro(false);
-          sessionStorage.setItem("cinema_intro_seen", "1");
-        }, 220);
-      }
-    };
-
-    frameId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frameId);
+  const handleIntroComplete = useCallback(() => {
+    sessionStorage.setItem("cinema_intro_seen", "1");
+    setShowIntro(false);
   }, []);
 
   // 2. Global Cursor Spotlight CSS Variables (--mouse-x, --mouse-y)
@@ -166,23 +141,8 @@ export function CinematicDirector() {
   }, [theme]);
 
   const replayIntro = () => {
-    setProgress(0);
+    setIntroKey((prev) => prev + 1);
     setShowIntro(true);
-    let frameId: number;
-    const duration = 1350;
-    const start = performance.now();
-
-    const tick = (now: number) => {
-      const elapsed = now - start;
-      const pct = Math.min(100, Math.round((elapsed / duration) * 100));
-      setProgress(pct);
-      if (elapsed < duration) {
-        frameId = requestAnimationFrame(tick);
-      } else {
-        setTimeout(() => setShowIntro(false), 220);
-      }
-    };
-    frameId = requestAnimationFrame(tick);
   };
 
   return (
@@ -215,67 +175,10 @@ export function CinematicDirector() {
         <span>{lang === "ar" ? "مشهد البداية" : "Replay Intro"}</span>
       </button>
 
-      {/* 4. Cinematic Split-Curtain Intro Preloader with Official ALI Logo */}
-      <AnimatePresence>
-        {showIntro && (
-          <motion.div
-            key="cinema-curtain"
-            initial={{ opacity: 1 }}
-            exit={{
-              opacity: 0,
-              scale: 1.04,
-              filter: "blur(12px)",
-              transition: { duration: 0.65, ease: [0.76, 0, 0.24, 1] },
-            }}
-            className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-[#060608] text-white px-6"
-          >
-            {/* Ambient Titanium Spotlight in Preloader */}
-            <div className="pointer-events-none absolute h-96 w-96 rounded-full bg-slate-300/10 blur-3xl" />
-
-            <motion.div
-              initial={{ opacity: 0, y: 16, filter: "blur(8px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{ duration: 0.45 }}
-              className="relative z-10 text-center space-y-5 max-w-md w-full flex flex-col items-center"
-            >
-              {/* Official ALI Logo Emblem */}
-              <div className="relative h-28 w-28 sm:h-32 sm:w-32 overflow-hidden rounded-3xl border border-white/10 bg-[#08080a] shadow-[0_20px_60px_-10px_rgba(226,232,240,0.18)]">
-                <img
-                  src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/images/ali-logo.jpg`}
-                  alt="ALI Official Logo"
-                  className="h-full w-full object-cover scale-125"
-                />
-              </div>
-
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                {profileName}
-              </h2>
-
-              <p className="text-xs sm:text-sm font-medium text-slate-400">
-                {lang === "ar"
-                  ? "هندسة البرمجيات وتطوير الأنظمة المتكاملة — Full-Stack Architecture"
-                  : "Full-Stack Software Engineering & Systems Architecture"}
-              </p>
-
-              {/* Progress Bar & Percentage Counter */}
-              <div className="pt-2 space-y-2 w-full" dir="ltr">
-                <div className="flex items-center justify-between font-mono text-xs text-slate-400">
-                  <span>INITIALIZING</span>
-                  <span className="text-white font-bold tabular-nums">
-                    {String(progress).padStart(2, "0")}%
-                  </span>
-                </div>
-                <div className="h-1 w-full overflow-hidden rounded-full bg-white/10">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-slate-400 via-amber-300 to-white transition-all duration-75"
-                    style={{ width: `${progress}%` }}
-                  />
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* 4. Exact Original ALI Logo GSAP Intro Preloader */}
+      {showIntro && (
+        <AliLogoIntro key={introKey} onComplete={handleIntroComplete} />
+      )}
     </>
   );
 }
