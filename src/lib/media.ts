@@ -16,18 +16,24 @@ export interface ResolvedSocialLink {
 
 export function resolveAvatarUrl(avatarUrl?: string | null): string {
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
-  const fallback = `${basePath}/images/ali-logo.jpg`;
+  const fallback = `${basePath}/images/S22225.jpg`;
 
   if (
     !avatarUrl ||
     !avatarUrl.trim() ||
     avatarUrl === "/developer-portrait.svg" ||
-    avatarUrl.includes("hero-portrait.png")
+    avatarUrl.includes("hero-portrait.png") ||
+    avatarUrl === "/images/ali-logo.jpg"
   ) {
     return fallback;
   }
 
   const trimmed = avatarUrl.trim();
+  // Replace legacy low-res 480px admin-compressed base64 avatars with the sharp original studio portrait
+  if (trimmed.startsWith("data:image/jpeg;base64,") && trimmed.length < 45000) {
+    return fallback;
+  }
+
   if (
     trimmed.startsWith("http://") ||
     trimmed.startsWith("https://") ||

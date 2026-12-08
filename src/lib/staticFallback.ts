@@ -19,7 +19,7 @@ export const FALLBACK_PORTFOLIO_DATA: {
     bio_p1_en: "",
     bio_p2_ar: "",
     bio_p2_en: "",
-    avatar_url: "/images/ali-logo.jpg",
+    avatar_url: "/images/S22225.jpg",
     projects_count: 0,
     years_experience: 0,
     clients_count: 0,

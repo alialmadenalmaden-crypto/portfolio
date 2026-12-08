@@ -70,7 +70,7 @@ export default function AdminDashboardPage() {
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement("canvas");
-        const maxWidth = 960;
+        const maxWidth = 1600;
         let { width, height } = img;
         if (width > maxWidth) {
           height = Math.round((height * maxWidth) / width);
@@ -80,8 +80,10 @@ export default function AdminDashboardPage() {
         canvas.height = height;
         const ctx = canvas.getContext("2d");
         if (ctx) {
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
           ctx.drawImage(img, 0, 0, width, height);
-          const compressed = canvas.toDataURL("image/jpeg", 0.82);
+          const compressed = canvas.toDataURL("image/jpeg", 0.92);
           setNewProj((prev) => ({ ...prev, image_url: compressed }));
         }
       };
@@ -169,9 +171,9 @@ export default function AdminDashboardPage() {
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement("canvas");
-        const maxSize = 480;
+        const maxSize = 1400;
         let { width, height } = img;
-        if (width > height && width > maxSize) {
+        if (width >= height && width > maxSize) {
           height = Math.round((height * maxSize) / width);
           width = maxSize;
         } else if (height > maxSize) {
@@ -182,8 +184,10 @@ export default function AdminDashboardPage() {
         canvas.height = height;
         const ctx = canvas.getContext("2d");
         if (ctx) {
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
           ctx.drawImage(img, 0, 0, width, height);
-          const compressed = canvas.toDataURL("image/jpeg", 0.85);
+          const compressed = canvas.toDataURL("image/jpeg", 0.94);
           setProfileForm((prev) => (prev ? { ...prev, avatar_url: compressed } : prev));
         }
       };
@@ -681,16 +685,31 @@ export default function AdminDashboardPage() {
                   </p>
                 </div>
 
-                <label className="cursor-pointer inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-800 shadow-sm transition hover:bg-slate-100 dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/15">
-                  <Camera className="h-3.5 w-3.5" />
-                  <span>{lang === "ar" ? "رفع صورة من جهازك" : "Upload Photo"}</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleAvatarUpload}
-                    className="hidden"
-                  />
-                </label>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setProfileForm({
+                        ...profileForm,
+                        avatar_url: "/images/S22225.jpg",
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-white/15 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
+                  >
+                    <span>{lang === "ar" ? "الصورة الأصلية (HD)" : "Use Original HD"}</span>
+                  </button>
+
+                  <label className="cursor-pointer inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-800 shadow-sm transition hover:bg-slate-100 dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/15">
+                    <Camera className="h-3.5 w-3.5" />
+                    <span>{lang === "ar" ? "رفع صورة من جهازك" : "Upload Photo"}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleAvatarUpload}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
               </div>
 
               <input
@@ -700,7 +719,7 @@ export default function AdminDashboardPage() {
                 onChange={(e) =>
                   setProfileForm({ ...profileForm, avatar_url: e.target.value })
                 }
-                placeholder="https://..."
+                placeholder="/images/S22225.jpg"
                 className={inputClass}
               />
             </div>
