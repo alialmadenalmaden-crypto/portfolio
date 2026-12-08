@@ -16,11 +16,34 @@ import {
 
 export function SocialPlatformIcon({
   platform,
+  iconUrl,
+  alt,
   className = "h-4 w-4",
 }: {
   platform: string;
+  iconUrl?: string;
+  alt?: string;
   className?: string;
 }) {
+  const [imgError, setImgError] = React.useState(false);
+
+  React.useEffect(() => {
+    setImgError(false);
+  }, [iconUrl]);
+
+  const trimmedIcon = iconUrl?.trim();
+  if (trimmedIcon && !imgError) {
+    return (
+      <img
+        src={trimmedIcon}
+        alt={alt || platform}
+        referrerPolicy="no-referrer"
+        onError={() => setImgError(true)}
+        className={`${className} object-contain rounded-sm`}
+      />
+    );
+  }
+
   const key = platform.toLowerCase();
 
   switch (key) {

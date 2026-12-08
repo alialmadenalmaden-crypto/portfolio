@@ -148,7 +148,7 @@ export default function HomePage() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.35 }}
-                className="text-base sm:text-lg text-slate-600 dark:text-slate-300/90 leading-[1.9] max-w-2xl"
+                className="text-base sm:text-lg text-slate-600 dark:text-slate-300/90 leading-[1.9] max-w-2xl whitespace-pre-line"
               >
                 {lang === "ar" ? p?.bio_p1_ar : p?.bio_p1_en}
               </motion.p>
@@ -217,7 +217,12 @@ export default function HomePage() {
                         title={s.label}
                         className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200/80 bg-white/80 text-slate-700 transition hover:-translate-y-0.5 hover:text-slate-950 dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/[0.12]"
                       >
-                        <SocialPlatformIcon platform={s.platform} className="h-4 w-4" />
+                        <SocialPlatformIcon
+                          platform={s.platform}
+                          iconUrl={s.iconUrl}
+                          alt={s.label}
+                          className={s.iconUrl ? "h-5 w-5" : "h-4 w-4"}
+                        />
                       </a>
                     ))}
                   </div>

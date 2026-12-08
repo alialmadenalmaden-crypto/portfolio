@@ -156,6 +156,7 @@ export default function AdminDashboardPage() {
     platform: "x",
     label: "",
     url: "",
+    iconUrl: "",
   });
 
   const customSocials: CustomSocialItem[] = parseCustomSocials(
@@ -196,7 +197,33 @@ export default function AdminDashboardPage() {
     reader.readAsDataURL(file);
   };
 
-  const handleAddCustomSocial = () => {
+  const persistProfileQuick = async (nextProfile: ProfileData, successMsg: string) => {
+    setSaving(true);
+    try {
+      let savedViaApi = false;
+      try {
+        const res = await fetch("/api/portfolio", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type: "update_profile",
+            profile: nextProfile,
+          }),
+        });
+        if (res.ok) savedViaApi = true;
+      } catch {
+        // Ignore network error
+      }
+      if (savedViaApi) {
+        await refreshData();
+      }
+      showNotice(successMsg);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleAddCustomSocial = async () => {
     if (!profileForm || !newSocial.url.trim()) return;
     const platformLabels: Record<string, string> = {
       x: "X / Twitter",
@@ -209,6 +236,7 @@ export default function AdminDashboardPage() {
       linkedin: "LinkedIn",
       whatsapp: "WhatsApp",
       telegram: "Telegram",
+      email: "Email",
       website: "Website",
     };
     const nextItem: CustomSocialItem = {
@@ -216,22 +244,46 @@ export default function AdminDashboardPage() {
       platform: newSocial.platform,
       label: newSocial.label.trim() || platformLabels[newSocial.platform] || "Social",
       url: newSocial.url.trim(),
+      iconUrl: newSocial.iconUrl.trim() || undefined,
     };
     const updated = [...customSocials, nextItem];
-    setProfileForm({
+    const nextProfile: ProfileData = {
       ...profileForm,
       custom_socials: JSON.stringify(updated),
-    });
-    setNewSocial({ platform: "x", label: "", url: "" });
+    };
+    setProfileForm(nextProfile);
+    setNewSocial({ platform: "x", label: "", url: "", iconUrl: "" });
+    await persistProfileQuick(
+      nextProfile,
+      lang === "ar"
+        ? "تمت إضافة الحساب وأيقونته وحفظهما في القائمة الجانبية!"
+        : "Social account & icon saved to floating side menu!"
+    );
   };
 
-  const handleRemoveCustomSocial = (id: string) => {
+  const handleUpdateCustomSocialIcon = (id: string, iconUrl: string) => {
     if (!profileForm) return;
-    const updated = customSocials.filter((s) => s.id !== id);
+    const updated = customSocials.map((s) =>
+      s.id === id ? { ...s, iconUrl: iconUrl.trim() || undefined } : s
+    );
     setProfileForm({
       ...profileForm,
       custom_socials: JSON.stringify(updated),
     });
+  };
+
+  const handleRemoveCustomSocial = async (id: string) => {
+    if (!profileForm) return;
+    const updated = customSocials.filter((s) => s.id !== id);
+    const nextProfile: ProfileData = {
+      ...profileForm,
+      custom_socials: JSON.stringify(updated),
+    };
+    setProfileForm(nextProfile);
+    await persistProfileQuick(
+      nextProfile,
+      lang === "ar" ? "تم حذف الحساب وحفظ التغيير." : "Social account removed and saved."
+    );
   };
 
   useEffect(() => {
@@ -853,93 +905,129 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          {/* Editable Headline & Bio Paragraphs */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2 border-t border-slate-200/70 dark:border-white/[0.08]">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
-                {lang === "ar" ? "العنوان الرئيسي في الصفحة الأولى (عربي)" : "Hero Headline (Arabic)"}
-              </label>
-              <textarea
-                rows={2}
-                value={profileForm.headline_ar || ""}
-                onChange={(e) =>
-                  setProfileForm({ ...profileForm, headline_ar: e.target.value })
-                }
-                className={inputClass}
-              />
+          {/* Editable Bilingual Texts: Homepage Intro vs About Me Page */}
+          <div className="space-y-6 pt-4 border-t border-slate-200/70 dark:border-white/[0.08]">
+            {/* Homepage Texts */}
+            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 sm:p-5 space-y-4 dark:border-white/[0.08] dark:bg-white/[0.03]">
+              <div>
+                <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                  {lang === "ar"
+                    ? "النص التعريفي في الصفحة الرئيسية (بالعربي والإنجليزي)"
+                    : "Homepage Intro Texts (Arabic & English)"}
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  {lang === "ar"
+                    ? "يظهر في الواجهة الرئيسية للموقع حسب اللغة المختارة."
+                    : "Displayed in the hero section of the homepage."}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
+                    {lang === "ar" ? "العنوان الرئيسي في الصفحة الرئيسية (عربي)" : "Homepage Headline (Arabic)"}
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={profileForm.headline_ar || ""}
+                    onChange={(e) =>
+                      setProfileForm({ ...profileForm, headline_ar: e.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
+                    {lang === "ar" ? "العنوان الرئيسي في الصفحة الرئيسية (إنجليزي)" : "Homepage Headline (English)"}
+                  </label>
+                  <textarea
+                    rows={2}
+                    dir="ltr"
+                    value={profileForm.headline_en || ""}
+                    onChange={(e) =>
+                      setProfileForm({ ...profileForm, headline_en: e.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
+                    {lang === "ar" ? "النص التعريفي في الصفحة الرئيسية (عربي)" : "Homepage Intro Text (Arabic)"}
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={profileForm.bio_p1_ar || ""}
+                    onChange={(e) =>
+                      setProfileForm({ ...profileForm, bio_p1_ar: e.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
+                    {lang === "ar" ? "النص التعريفي في الصفحة الرئيسية (إنجليزي)" : "Homepage Intro Text (English)"}
+                  </label>
+                  <textarea
+                    rows={4}
+                    dir="ltr"
+                    value={profileForm.bio_p1_en || ""}
+                    onChange={(e) =>
+                      setProfileForm({ ...profileForm, bio_p1_en: e.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </div>
+              </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
-                {lang === "ar" ? "العنوان الرئيسي (إنجليزي)" : "Hero Headline (English)"}
-              </label>
-              <textarea
-                rows={2}
-                dir="ltr"
-                value={profileForm.headline_en || ""}
-                onChange={(e) =>
-                  setProfileForm({ ...profileForm, headline_en: e.target.value })
-                }
-                className={inputClass}
-              />
-            </div>
+            {/* About Me (Who Am I) Page Texts */}
+            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 sm:p-5 space-y-4 dark:border-white/[0.08] dark:bg-white/[0.03]">
+              <div>
+                <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                  {lang === "ar"
+                    ? "النص التعريفي في صفحة «من أنا» (بالعربي والإنجليزي)"
+                    : "About Me Page Text (Arabic & English)"}
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  {lang === "ar"
+                    ? "يظهر داخل صفحة من أنا بشكل مستقل (يدعم تعدد الأسطر والفقرات)."
+                    : "Displayed independently on the Who Am I page (supports multiple lines)."}
+                </p>
+              </div>
 
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
-                {lang === "ar" ? "النبذة التعريفية الأولى (عربي)" : "Bio Paragraph 1 (Arabic)"}
-              </label>
-              <textarea
-                rows={3}
-                value={profileForm.bio_p1_ar || ""}
-                onChange={(e) =>
-                  setProfileForm({ ...profileForm, bio_p1_ar: e.target.value })
-                }
-                className={inputClass}
-              />
-            </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
+                    {lang === "ar" ? "النص في صفحة من أنا (عربي)" : "Who Am I Text (Arabic)"}
+                  </label>
+                  <textarea
+                    rows={5}
+                    value={profileForm.bio_p2_ar || ""}
+                    onChange={(e) =>
+                      setProfileForm({ ...profileForm, bio_p2_ar: e.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </div>
 
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
-                {lang === "ar" ? "النبذة التعريفية الأولى (إنجليزي)" : "Bio Paragraph 1 (English)"}
-              </label>
-              <textarea
-                rows={3}
-                dir="ltr"
-                value={profileForm.bio_p1_en || ""}
-                onChange={(e) =>
-                  setProfileForm({ ...profileForm, bio_p1_en: e.target.value })
-                }
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
-                {lang === "ar" ? "النبذة التفصيلية الثانية في صفحة من أنا (عربي)" : "Bio Paragraph 2 (Arabic)"}
-              </label>
-              <textarea
-                rows={3}
-                value={profileForm.bio_p2_ar || ""}
-                onChange={(e) =>
-                  setProfileForm({ ...profileForm, bio_p2_ar: e.target.value })
-                }
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
-                {lang === "ar" ? "النبذة التفصيلية الثانية (إنجليزي)" : "Bio Paragraph 2 (English)"}
-              </label>
-              <textarea
-                rows={3}
-                dir="ltr"
-                value={profileForm.bio_p2_en || ""}
-                onChange={(e) =>
-                  setProfileForm({ ...profileForm, bio_p2_en: e.target.value })
-                }
-                className={inputClass}
-              />
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
+                    {lang === "ar" ? "النص في صفحة من أنا (إنجليزي)" : "Who Am I Text (English)"}
+                  </label>
+                  <textarea
+                    rows={5}
+                    dir="ltr"
+                    value={profileForm.bio_p2_en || ""}
+                    onChange={(e) =>
+                      setProfileForm({ ...profileForm, bio_p2_en: e.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1141,22 +1229,22 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            {/* Add Additional Custom Social Platforms -> Auto-shown in Footer & Hero */}
+            {/* Add Side Dock & Custom Social Platforms with Google Icon URL */}
             <div className="mt-6 pt-5 border-t border-slate-200/70 dark:border-white/[0.08] space-y-4">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
                   {lang === "ar"
-                    ? "إضافة مواقع تواصل اجتماعي إضافية (تظهر تلقائياً في الشريط السفلي)"
-                    : "Add Extra Social Platforms (Auto-shown in Footer & Hero)"}
+                    ? "إدارة حسابات التواصل في القائمة الجانبية وأيقوناتها (من رابط صورة قوقل أو أيقونة جاهزة)"
+                    : "Floating Side Social Accounts & Custom Platform Icons (Google Image URL or Preset)"}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   {lang === "ar"
-                    ? "اختر المنصة وأضف الرابط ثم اضغط «إضافة»، وبعدها اضغط «حفظ» بالأسفل."
-                    : "Pick a platform, paste the URL, click Add, then click Save below."}
+                    ? "أضف اسم الحساب ورابطه، ويمكنك لصق رابط صورة الأيقونة من قوقل مباشرة (اختياري) وسيتم حفظها وظهورها في القائمة الجانبية العائمة والصفحة الرئيسية والفوتر."
+                    : "Add an account URL and optionally paste any image URL from Google/web for its icon; appears immediately in the side radial dock, Hero, and Footer."}
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                 <select
                   value={newSocial.platform}
                   onChange={(e) =>
@@ -1174,12 +1262,13 @@ export default function AdminDashboardPage() {
                   <option value="telegram">Telegram</option>
                   <option value="linkedin">LinkedIn</option>
                   <option value="github">GitHub</option>
+                  <option value="email">Email</option>
                   <option value="website">موقع إلكتروني / Website</option>
                 </select>
 
                 <input
                   type="text"
-                  placeholder={lang === "ar" ? "اسم المنصة (اختياري)" : "Label (optional)"}
+                  placeholder={lang === "ar" ? "اسم المنصة / الحساب" : "Platform Label"}
                   value={newSocial.label}
                   onChange={(e) =>
                     setNewSocial({ ...newSocial, label: e.target.value })
@@ -1190,7 +1279,7 @@ export default function AdminDashboardPage() {
                 <input
                   type="url"
                   dir="ltr"
-                  placeholder="https://..."
+                  placeholder={lang === "ar" ? "رابط الحساب (https://...)" : "Account URL (https://...)"}
                   value={newSocial.url}
                   onChange={(e) =>
                     setNewSocial({ ...newSocial, url: e.target.value })
@@ -1200,12 +1289,38 @@ export default function AdminDashboardPage() {
 
                 <button
                   type="button"
+                  disabled={saving}
                   onClick={handleAddCustomSocial}
-                  className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-2xl bg-slate-900 px-4 py-3 text-xs font-bold text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
+                  className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-2xl bg-slate-900 px-4 py-3 text-xs font-bold text-white transition hover:bg-slate-800 disabled:opacity-50 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
                 >
                   <Plus className="h-4 w-4" />
-                  <span>{lang === "ar" ? "إضافة" : "Add"}</span>
+                  <span>{lang === "ar" ? "إضافة وحفظ" : "Add & Save"}</span>
                 </button>
+
+                <div className="sm:col-span-12 flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 dark:border-white/15 dark:bg-white/10 dark:text-white shrink-0">
+                    <SocialPlatformIcon
+                      platform={newSocial.platform}
+                      iconUrl={newSocial.iconUrl}
+                      alt={newSocial.label || newSocial.platform}
+                      className={newSocial.iconUrl.trim() ? "h-5 w-5" : "h-4 w-4"}
+                    />
+                  </div>
+                  <input
+                    type="url"
+                    dir="ltr"
+                    placeholder={
+                      lang === "ar"
+                        ? "رابط صورة أيقونة المنصة من قوقل أو الإنترنت (اختياري): https://..."
+                        : "Optional Platform Icon Image URL from Google/Web: https://..."
+                    }
+                    value={newSocial.iconUrl}
+                    onChange={(e) =>
+                      setNewSocial({ ...newSocial, iconUrl: e.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </div>
               </div>
 
               {customSocials.length > 0 && (
@@ -1213,29 +1328,52 @@ export default function AdminDashboardPage() {
                   {customSocials.map((item) => (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/80 px-4 py-3 dark:border-white/[0.08] dark:bg-white/[0.03]"
+                      className="flex flex-col gap-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/80 px-4 py-3 dark:border-white/[0.08] dark:bg-white/[0.03]"
                     >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-white shrink-0">
-                          <SocialPlatformIcon platform={item.platform} className="h-4 w-4" />
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-white shrink-0">
+                            <SocialPlatformIcon
+                              platform={item.platform}
+                              iconUrl={item.iconUrl}
+                              alt={item.label}
+                              className={item.iconUrl ? "h-5 w-5" : "h-4 w-4"}
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                              {item.label}
+                            </p>
+                            <p dir="ltr" className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
+                              {item.url}
+                            </p>
+                          </div>
                         </div>
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                            {item.label}
-                          </p>
-                          <p dir="ltr" className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
-                            {item.url}
-                          </p>
-                        </div>
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => handleRemoveCustomSocial(item.id)}
+                          className="rounded-xl border border-red-500/20 bg-red-500/10 p-2 text-red-500 hover:bg-red-500/20 shrink-0"
+                          title={lang === "ar" ? "حذف" : "Remove"}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveCustomSocial(item.id)}
-                        className="rounded-xl border border-red-500/20 bg-red-500/10 p-2 text-red-500 hover:bg-red-500/20 shrink-0"
-                        title={lang === "ar" ? "حذف" : "Remove"}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+
+                      <input
+                        type="url"
+                        dir="ltr"
+                        placeholder={
+                          lang === "ar"
+                            ? "رابط صورة الأيقونة من قوقل (اضغط حفظ بالأسفل بعد التعديل)"
+                            : "Icon image URL from Google (click Save below after editing)"
+                        }
+                        value={item.iconUrl || ""}
+                        onChange={(e) =>
+                          handleUpdateCustomSocialIcon(item.id, e.target.value)
+                        }
+                        className="w-full rounded-xl border border-slate-200/80 bg-white/80 px-3 py-1.5 text-[11px] font-mono text-slate-700 outline-none focus:border-slate-400 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-200"
+                      />
                     </div>
                   ))}
                 </div>

@@ -31,7 +31,7 @@ export function FloatingSocialRadial() {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const socials = getAllSocialLinks(data?.profile).slice(0, 7);
+  const socials = getAllSocialLinks(data?.profile).slice(0, 8);
 
   // Auto-open smoothly when the site first opens
   useEffect(() => {
@@ -108,7 +108,12 @@ export function FloatingSocialRadial() {
                   whileTap={{ scale: 0.94 }}
                   className="group absolute right-1.5 top-1/2 -mt-5 flex h-10 w-10 items-center justify-center rounded-full border border-slate-300/80 bg-slate-900/95 text-white shadow-[0_10px_28px_-6px_rgba(0,0,0,0.55)] backdrop-blur-xl transition-colors hover:bg-slate-800 dark:border-white/20 dark:bg-slate-100/95 dark:text-slate-950 dark:hover:bg-white"
                 >
-                  <SocialPlatformIcon platform={item.platform} className="h-4 w-4" />
+                  <SocialPlatformIcon
+                    platform={item.platform}
+                    iconUrl={item.iconUrl}
+                    alt={item.label}
+                    className={item.iconUrl ? "h-5 w-5" : "h-4 w-4"}
+                  />
                   <span className="pointer-events-none absolute right-12 whitespace-nowrap rounded-lg border border-slate-200/80 bg-white/95 px-2.5 py-1 text-[11px] font-bold text-slate-900 opacity-0 shadow-lg transition-opacity group-hover:opacity-100 dark:border-white/15 dark:bg-[#0d1324]/95 dark:text-white">
                     {item.label}
                   </span>

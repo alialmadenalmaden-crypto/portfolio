@@ -5,7 +5,7 @@ import { useApp } from "@/context/AppContext";
 import { resolveAvatarUrl } from "@/lib/media";
 import { AnimatedCounter } from "@/components/AnimatedCounter";
 import { motion } from "framer-motion";
-import { Briefcase, CheckCircle2 } from "lucide-react";
+import { Briefcase } from "lucide-react";
 
 export default function WhoAmIPage() {
   const { lang, data } = useApp();
@@ -74,34 +74,17 @@ export default function WhoAmIPage() {
               )}
             </div>
 
-            {(lang === "ar" ? p?.bio_p1_ar : p?.bio_p1_en) && (
-              <p className="text-base sm:text-lg font-medium text-slate-800 dark:text-slate-100 leading-[1.8]">
-                {lang === "ar" ? p?.bio_p1_ar : p?.bio_p1_en}
-              </p>
-            )}
+            {(() => {
+              const aboutMain = lang === "ar" ? p?.bio_p2_ar : p?.bio_p2_en;
+              const homeIntro = lang === "ar" ? p?.bio_p1_ar : p?.bio_p1_en;
+              const textToRender = aboutMain?.trim() ? aboutMain : homeIntro;
 
-            {(lang === "ar" ? p?.bio_p2_ar : p?.bio_p2_en) && (
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300/90 leading-[1.9]">
-                {lang === "ar" ? p?.bio_p2_ar : p?.bio_p2_en}
-              </p>
-            )}
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-              {[
-                lang === "ar" ? "معمارية برمجية نظيفة وموثقة" : "Clean & Documented Architecture",
-                lang === "ar" ? "قواعد بيانات علائقية عالية الأداء" : "High-Performance SQL Databases",
-                lang === "ar" ? "واجهات برمجية (APIs) آمنة" : "Secure & Scalable REST APIs",
-                lang === "ar" ? "تجربة متكيفة مع كافة الشاشات" : "Responsive Across All Devices",
-              ].map((pt) => (
-                <div
-                  key={pt}
-                  className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200"
-                >
-                  <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
-                  <span>{pt}</span>
-                </div>
-              ))}
-            </div>
+              return textToRender ? (
+                <p className="text-base sm:text-lg font-medium text-slate-800 dark:text-slate-100 leading-[1.95] whitespace-pre-line">
+                  {textToRender}
+                </p>
+              ) : null;
+            })()}
 
             {/* Key Counters inside Bio */}
             <div className="pt-4 grid grid-cols-2 gap-4">

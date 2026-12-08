@@ -5,6 +5,7 @@ export interface CustomSocialItem {
   platform: string;
   label: string;
   url: string;
+  iconUrl?: string;
 }
 
 export interface ResolvedSocialLink {
@@ -12,6 +13,7 @@ export interface ResolvedSocialLink {
   platform: string;
   label: string;
   url: string;
+  iconUrl?: string;
 }
 
 export function resolveAvatarUrl(avatarUrl?: string | null): string {
@@ -97,6 +99,7 @@ export function getAllSocialLinks(profile?: ProfileData | null): ResolvedSocialL
       platform: c.platform || "website",
       label: c.label || c.platform || "Link",
       url: c.url.trim(),
+      iconUrl: typeof c.iconUrl === "string" && c.iconUrl.trim() ? c.iconUrl.trim() : undefined,
     });
   }
 
