@@ -14,6 +14,7 @@ import {
   PROJECT_FILTER_CATEGORIES,
   CATEGORY_LABELS,
   parseProjectGallery,
+  encodeProjectLinksBundle,
 } from "@/lib/projectsPortfolio";
 import { SocialPlatformIcon } from "@/components/SocialPlatformIcon";
 import { encodeSkillMeta, getSkillDisplayName } from "@/lib/skillMeta";
@@ -64,6 +65,9 @@ export default function AdminDashboardPage() {
     image_url: "",
     live_url: "",
     github_url: "",
+    linkedin_url: "",
+    figma_url: "",
+    docs_url: "",
     metrics_ar: "",
     metrics_en: "",
     year: String(new Date().getFullYear()),
@@ -522,8 +526,16 @@ export default function AdminDashboardPage() {
           ? finalImages[0]
           : newProj.image_url.trim();
 
+      const encodedLiveBundle = encodeProjectLinksBundle({
+        live: newProj.live_url,
+        linkedin: newProj.linkedin_url,
+        figma: newProj.figma_url,
+        docs: newProj.docs_url,
+      });
+
       const payloadProject = {
         ...newProj,
+        live_url: encodedLiveBundle,
         category:
           selectedProjectCats.length > 0
             ? selectedProjectCats.join(" | ")
@@ -551,6 +563,9 @@ export default function AdminDashboardPage() {
           image_url: "",
           live_url: "",
           github_url: "",
+          linkedin_url: "",
+          figma_url: "",
+          docs_url: "",
           metrics_ar: "",
           metrics_en: "",
           year: String(new Date().getFullYear()),
@@ -1772,6 +1787,30 @@ export default function AdminDashboardPage() {
                 placeholder="GitHub Repo URL (optional)"
                 value={newProj.github_url}
                 onChange={(e) => setNewProj({ ...newProj, github_url: e.target.value })}
+                className={inputClass}
+              />
+              <input
+                type="text"
+                dir="ltr"
+                placeholder="LinkedIn Post / Case URL (optional)"
+                value={newProj.linkedin_url}
+                onChange={(e) => setNewProj({ ...newProj, linkedin_url: e.target.value })}
+                className={inputClass}
+              />
+              <input
+                type="text"
+                dir="ltr"
+                placeholder="Figma Design URL (optional)"
+                value={newProj.figma_url}
+                onChange={(e) => setNewProj({ ...newProj, figma_url: e.target.value })}
+                className={inputClass}
+              />
+              <input
+                type="text"
+                dir="ltr"
+                placeholder="Documentation URL (optional)"
+                value={newProj.docs_url}
+                onChange={(e) => setNewProj({ ...newProj, docs_url: e.target.value })}
                 className={inputClass}
               />
             </div>

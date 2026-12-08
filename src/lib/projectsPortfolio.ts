@@ -33,6 +33,9 @@ export interface PortfolioProject {
   solution?: string;
   liveUrl?: string;
   githubUrl?: string;
+  linkedinUrl?: string;
+  figmaUrl?: string;
+  docsUrl?: string;
   status?: string;
   featured: boolean;
   year?: string;
@@ -124,6 +127,63 @@ export function resolvePortfolioImage(key?: string | null): string {
   if (val === "project-health") return `${bp}/images/project-health.png?v=2`;
   if (val === "project-erp") return `${bp}/images/project-erp.png?v=2`;
   return `${bp}/images/ali-logo.jpg`;
+}
+
+export function encodeProjectLinksBundle(links: {
+  live?: string;
+  linkedin?: string;
+  figma?: string;
+  docs?: string;
+}): string {
+  const live = (links.live || "").trim();
+  const linkedin = (links.linkedin || "").trim();
+  const figma = (links.figma || "").trim();
+  const docs = (links.docs || "").trim();
+
+  if (!linkedin && !figma && !docs) {
+    return live;
+  }
+
+  return JSON.stringify({
+    ...(live ? { live } : {}),
+    ...(linkedin ? { linkedin } : {}),
+    ...(figma ? { figma } : {}),
+    ...(docs ? { docs } : {}),
+  });
+}
+
+export function parseProjectLinks(
+  rawLiveUrl?: string | null,
+  rawGithubUrl?: string | null
+): {
+  liveUrl?: string;
+  githubUrl?: string;
+  linkedinUrl?: string;
+  figmaUrl?: string;
+  docsUrl?: string;
+} {
+  const val = (rawLiveUrl || "").trim();
+  const githubUrl = sanitizeExternalUrl(rawGithubUrl, "github");
+
+  if (val.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(val) as Record<string, string | undefined>;
+      return {
+        liveUrl: sanitizeExternalUrl(parsed.live, "live"),
+        githubUrl,
+        linkedinUrl: sanitizeExternalUrl(parsed.linkedin, "live"),
+        figmaUrl: sanitizeExternalUrl(parsed.figma, "live"),
+        docsUrl: sanitizeExternalUrl(parsed.docs, "live"),
+      };
+    } catch {
+      // Fallback below
+    }
+  }
+
+  return {
+    liveUrl: sanitizeExternalUrl(val, "live"),
+    githubUrl,
+  };
 }
 
 export function sanitizeExternalUrl(url?: string | null, type?: "github" | "live"): string | undefined {
@@ -355,6 +415,8 @@ export function dbProjectToPortfolioProject(
   const description = lang === "ar" ? project.summary_ar : project.summary_en;
   const metrics = (lang === "ar" ? project.metrics_ar : project.metrics_en)?.trim();
 
+  const parsedLinks = parseProjectLinks(project.live_url, project.github_url);
+
   return {
     id: project.id,
     title: title || project.title_en || project.title_ar,
@@ -374,8 +436,11 @@ export function dbProjectToPortfolioProject(
     goals: undefined,
     challenge: undefined,
     solution: metrics || undefined,
-    liveUrl: sanitizeExternalUrl(project.live_url, "live"),
-    githubUrl: sanitizeExternalUrl(project.github_url, "github"),
+    liveUrl: parsedLinks.liveUrl,
+    githubUrl: parsedLinks.githubUrl,
+    linkedinUrl: parsedLinks.linkedinUrl,
+    figmaUrl: parsedLinks.figmaUrl,
+    docsUrl: parsedLinks.docsUrl,
     status: undefined,
     featured: Boolean(project.featured),
     year: project.year,

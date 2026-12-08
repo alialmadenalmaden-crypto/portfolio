@@ -1,15 +1,35 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { ProjectItem } from "@/lib/types";
-import { useApp } from "@/context/AppContext";
 import { Tilt3DCard } from "@/components/Tilt3DCard";
 import {
   dbProjectToPortfolioProject,
-  portfolioProjectToDbShape,
   type PortfolioProject,
 } from "@/lib/projectsPortfolio";
-import { ExternalLink, Github, Sparkles, Eye, Layers } from "lucide-react";
+import { ExternalLink, Github, Sparkles, Eye, Layers, BookOpen } from "lucide-react";
+
+function LinkedInMark({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+    </svg>
+  );
+}
+
+function FigmaMark({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M9 3h3v6H9a3 3 0 0 1 0-6Z" fill="#F24E1E" />
+      <path d="M12 3h3a3 3 0 0 1 0 6h-3V3Z" fill="#FF7262" />
+      <path d="M9 9h3v6H9a3 3 0 0 1 0-6Z" fill="#A259FF" />
+      <circle cx="15" cy="12" r="3" fill="#1ABCFE" />
+      <path d="M9 15h3v3a3 3 0 0 1-3-3Z" fill="#0ACF83" />
+    </svg>
+  );
+}
 
 export function LuxuryProjectCard({
   project,
@@ -22,10 +42,11 @@ export function LuxuryProjectCard({
   index: number;
   lang: "ar" | "en";
 }) {
-  const { setActiveCaseStudy } = useApp();
+  const router = useRouter();
 
   const item = portfolio || dbProjectToPortfolioProject(project, lang);
   const gallery = item.gallery.length > 0 ? item.gallery : [item.mainImage];
+  const detailsHref = `/projects/details?slug=${encodeURIComponent(item.slug)}&id=${encodeURIComponent(String(item.id))}`;
 
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -43,8 +64,56 @@ export function LuxuryProjectCard({
   }, [gallery.length, isPaused]);
 
   const openDetails = () => {
-    setActiveCaseStudy(portfolioProjectToDbShape(item));
+    router.push(detailsHref);
   };
+
+  const externalLinks = [
+    item.githubUrl
+      ? {
+          key: "github",
+          label: "GitHub",
+          url: item.githubUrl,
+          icon: <Github className="h-4 w-4" />,
+        }
+      : null,
+    item.liveUrl
+      ? {
+          key: "live",
+          label: "Live Demo",
+          url: item.liveUrl,
+          icon: <ExternalLink className="h-4 w-4" />,
+        }
+      : null,
+    item.linkedinUrl
+      ? {
+          key: "linkedin",
+          label: "LinkedIn",
+          url: item.linkedinUrl,
+          icon: <LinkedInMark className="h-4 w-4 text-[#0A66C2]" />,
+        }
+      : null,
+    item.figmaUrl
+      ? {
+          key: "figma",
+          label: "Figma",
+          url: item.figmaUrl,
+          icon: <FigmaMark className="h-4 w-4" />,
+        }
+      : null,
+    item.docsUrl
+      ? {
+          key: "docs",
+          label: "Documentation",
+          url: item.docsUrl,
+          icon: <BookOpen className="h-4 w-4" />,
+        }
+      : null,
+  ].filter(Boolean) as Array<{
+    key: string;
+    label: string;
+    url: string;
+    icon: React.ReactNode;
+  }>;
 
   const metrics = (lang === "ar" ? project.metrics_ar : project.metrics_en)?.trim();
 
@@ -210,40 +279,37 @@ export function LuxuryProjectCard({
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={openDetails}
-                className="btn-cinema-primary inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-bold"
-              >
-                <Eye className="h-3.5 w-3.5" />
-                <span>{lang === "ar" ? "عرض التفاصيل" : "View Project"}</span>
-              </button>
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            {/* Existing "عرض التفاصيل" button preserved cleanly — navigates to independent project details page */}
+            <Link
+              href={detailsHref}
+              className="btn-cinema-primary inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-bold shrink-0"
+            >
+              <Eye className="h-3.5 w-3.5" />
+              <span>{lang === "ar" ? "عرض التفاصيل" : "View Project"}</span>
+            </Link>
 
-              {item.githubUrl && (
-                <a
-                  href={item.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-white/80 px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:text-slate-950 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/[0.09]"
-                >
-                  <Github className="h-3.5 w-3.5" />
-                  <span>GitHub</span>
-                </a>
-              )}
-            </div>
-
-            {item.liveUrl && (
-              <a
-                href={item.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-white/80 px-3.5 py-2.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-100 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
+            {/* Compact Dark-Compatible External Project Links Bar (Only displays available links) */}
+            {externalLinks.length > 0 && (
+              <div
+                dir="ltr"
+                aria-label={lang === "ar" ? "روابط المشروع الخارجية" : "External project links"}
+                className="inline-flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-slate-100/80 p-1 dark:border-white/[0.1] dark:bg-[#0b101d]/90"
               >
-                <span>{lang === "ar" ? "معاينة حية" : "Live Demo"}</span>
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
+                {externalLinks.map((lnk) => (
+                  <a
+                    key={lnk.key}
+                    href={lnk.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={lnk.label}
+                    aria-label={`${lnk.label} - ${item.title}`}
+                    className="flex h-8 w-8 items-center justify-center rounded-xl text-slate-700 transition-all duration-200 hover:scale-105 hover:bg-white hover:text-slate-950 hover:shadow-sm dark:text-slate-200 dark:hover:bg-white/[0.12] dark:hover:text-white"
+                  >
+                    {lnk.icon}
+                  </a>
+                ))}
+              </div>
             )}
           </div>
         </div>

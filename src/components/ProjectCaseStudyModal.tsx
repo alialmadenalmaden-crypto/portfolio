@@ -23,6 +23,7 @@ import {
   Target,
   Briefcase,
   Images,
+  BookOpen,
 } from "lucide-react";
 
 export function ProjectCaseStudyModal() {
@@ -395,19 +396,57 @@ export function ProjectCaseStudyModal() {
                   </div>
                 )}
 
-                {(project.liveUrl || project.githubUrl) && (
-                  <div className="flex flex-wrap items-center justify-end gap-3">
+                {(project.liveUrl ||
+                  project.githubUrl ||
+                  project.linkedinUrl ||
+                  project.figmaUrl ||
+                  project.docsUrl) && (
+                  <div className="flex flex-wrap items-center justify-end gap-2.5" dir="ltr">
                     {project.githubUrl && (
                       <a
                         href={project.githubUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-white px-5 py-3 text-xs sm:text-sm font-bold text-slate-800 transition hover:bg-slate-100 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
+                        className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-white px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-800 transition hover:bg-slate-100 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
                       >
                         <Github className="h-4 w-4" />
-                        <span>
-                          {lang === "ar" ? "مستودع GitHub" : "GitHub Repository"}
-                        </span>
+                        <span>GitHub</span>
+                      </a>
+                    )}
+
+                    {project.linkedinUrl && (
+                      <a
+                        href={project.linkedinUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-white px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-800 transition hover:bg-slate-100 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
+                      >
+                        <span>LinkedIn</span>
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+
+                    {project.figmaUrl && (
+                      <a
+                        href={project.figmaUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-white px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-800 transition hover:bg-slate-100 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
+                      >
+                        <span>Figma</span>
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+
+                    {project.docsUrl && (
+                      <a
+                        href={project.docsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-white px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-800 transition hover:bg-slate-100 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
+                      >
+                        <BookOpen className="h-4 w-4" />
+                        <span>Documentation</span>
                       </a>
                     )}
 
@@ -416,7 +455,7 @@ export function ProjectCaseStudyModal() {
                         href={project.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn-cinema-primary inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-xs sm:text-sm font-bold"
+                        className="btn-cinema-primary inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-xs sm:text-sm font-bold"
                       >
                         <span>{lang === "ar" ? "المعاينة الحية" : "Live Demo"}</span>
                         <ExternalLink className="h-4 w-4" />
