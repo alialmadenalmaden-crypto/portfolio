@@ -301,6 +301,37 @@ body {
   height: 6px;
 }
 
+/* Adaptive Intro & Loading Splash (Auto Light / Dark OS Theme) */
+.ali-intro-backdrop {
+  background: linear-gradient(180deg, #EDF4F8 0%, #DCE5EB 54%, #C6CFDB 100%);
+}
+
+.dark .ali-intro-backdrop {
+  background: radial-gradient(
+    ellipse 85% 75% at 50% 8%,
+    #121D2C 0%,
+    #0C1622 42%,
+    #060D15 78%,
+    #050713 100%
+  );
+}
+
+.ali-logo-fill {
+  fill: #0F172A;
+}
+
+.dark .ali-logo-fill {
+  fill: #E2E8F0;
+}
+
+.ali-logo-stroke {
+  stroke: #0F172A;
+}
+
+.dark .ali-logo-stroke {
+  stroke: #E2E8F0;
+}
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }

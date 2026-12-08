@@ -11,11 +11,7 @@ export default function Loading() {
       role="status"
       aria-live="polite"
       aria-label="Loading"
-      className="fixed inset-0 z-[200] flex items-center justify-center overflow-hidden select-none"
-      style={{
-        background:
-          "linear-gradient(180deg, #EDF4F8 0%, #DCE5EB 54%, #C6CFDB 100%)",
-      }}
+      className="fixed inset-0 z-[200] flex items-center justify-center overflow-hidden select-none ali-intro-backdrop"
     >
       <div className="relative flex items-center justify-center w-[220px] sm:w-[290px] md:w-[340px] max-w-[78vw] animate-pulse">
         <svg
@@ -24,10 +20,10 @@ export default function Loading() {
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true"
         >
-          <path d={PATH_OUTER_AL} fill="#0F172A" />
-          <path d={PATH_UPPER_L} fill="#0F172A" />
-          <path d={PATH_SLANT_I} fill="#0F172A" />
-          <path d={PATH_INNER_TRI} fill="#0F172A" />
+          <path d={PATH_OUTER_AL} className="ali-logo-fill" />
+          <path d={PATH_UPPER_L} className="ali-logo-fill" />
+          <path d={PATH_SLANT_I} className="ali-logo-fill" />
+          <path d={PATH_INNER_TRI} className="ali-logo-fill" />
           <circle cx="576" cy="407" r="17.5" fill="#D99B26" />
         </svg>
       </div>

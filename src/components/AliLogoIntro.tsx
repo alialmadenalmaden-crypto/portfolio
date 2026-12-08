@@ -320,11 +320,7 @@ export function AliLogoIntro({
       role="status"
       aria-live="polite"
       aria-label="Ali Almaden Loading Screen"
-      className="fixed inset-0 z-[200] flex items-center justify-center overflow-hidden select-none"
-      style={{
-        background:
-          "linear-gradient(180deg, #EDF4F8 0%, #DCE5EB 54%, #C6CFDB 100%)",
-      }}
+      className="fixed inset-0 z-[200] flex items-center justify-center overflow-hidden select-none ali-intro-backdrop"
     >
       <div
         ref={logoWrapRef}
@@ -379,7 +375,7 @@ export function AliLogoIntro({
                   }}
                   d={shape.fillPath}
                   fill="none"
-                  stroke="#0F172A"
+                  className="ali-logo-stroke"
                   strokeWidth={shape.strokeW}
                   strokeLinecap="square"
                   strokeLinejoin="miter"
@@ -398,7 +394,7 @@ export function AliLogoIntro({
                   solidShapeRefs.current[index] = el;
                 }}
                 d={shape.d}
-                fill="#0F172A"
+                className="ali-logo-fill"
                 style={{ opacity: 0 }}
               />
             ))}
@@ -414,7 +410,7 @@ export function AliLogoIntro({
                 }}
                 d={shape.d}
                 fill="none"
-                stroke="#0F172A"
+                className="ali-logo-stroke"
                 strokeWidth="2.4"
                 strokeLinejoin="miter"
                 strokeLinecap="square"
