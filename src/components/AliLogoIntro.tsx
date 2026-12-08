@@ -435,7 +435,7 @@ export function AliLogoIntro({
 
           {/* Subtle Diagonal Specular Light Sweep Locked to Exact Logo Silhouette */}
           <g clipPath="url(#clip-ali-full-logo)">
-            <g transform="skewX(-22 509 501)">
+            <g transform="translate(509 501) skewX(-22) translate(-509 -501)">
               <rect
                 ref={sheenRectRef}
                 x="140"

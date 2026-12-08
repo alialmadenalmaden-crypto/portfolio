@@ -177,7 +177,10 @@ export function inferSoftwareCategories(project: ProjectItem, technologies: stri
     haystack.includes("react native") ||
     haystack.includes("android") ||
     haystack.includes("ios") ||
-    haystack.includes("تطبيق")
+    haystack.includes("تطبيق موبايل") ||
+    haystack.includes("تطبيق جوال") ||
+    haystack.includes("تطبيقات الموبايل") ||
+    haystack.includes("تطبيق هاتف")
   ) {
     cats.add("Mobile Apps");
   }
@@ -187,10 +190,12 @@ export function inferSoftwareCategories(project: ProjectItem, technologies: stri
     haystack.includes("erp") ||
     haystack.includes("telemetry") ||
     haystack.includes("analytics") ||
+    haystack.includes("observability") ||
     haystack.includes("monitor") ||
-    haystack.includes("لوحة") ||
-    haystack.includes("لوحات") ||
-    haystack.includes("إدارة")
+    haystack.includes("لوحة تحكم") ||
+    haystack.includes("لوحات تحكم") ||
+    haystack.includes("لوحات التحكم") ||
+    haystack.includes("لوحة إدارة")
   ) {
     cats.add("Dashboards");
   }
