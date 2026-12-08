@@ -1,62 +1,70 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useApp } from "@/context/AppContext";
+import { getTechBrandProfile } from "@/components/TechBrandIcon";
+import {
+  CUSTOM_SOFTWARE_PROJECTS,
+  COMPANY_PROFILE_WORKS,
+  dbProjectToPortfolioProject,
+  type PortfolioProject,
+} from "@/lib/projectsPortfolio";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X,
   ExternalLink,
   Github,
   Layers,
-  Server,
-  Database,
   CheckCircle2,
   Sparkles,
-  ShieldCheck,
+  ZoomIn,
+  ChevronLeft,
+  ChevronRight,
+  Target,
+  Briefcase,
+  Images,
 } from "lucide-react";
 
 export function ProjectCaseStudyModal() {
   const { lang, activeCaseStudy, setActiveCaseStudy } = useApp();
+  const [zoomIndex, setZoomIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    setZoomIndex(null);
+  }, [activeCaseStudy]);
+
+  useEffect(() => {
+    if (!activeCaseStudy) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (zoomIndex !== null) {
+          setZoomIndex(null);
+        } else {
+          setActiveCaseStudy(null);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeCaseStudy, zoomIndex, setActiveCaseStudy]);
 
   if (!activeCaseStudy) return null;
 
-  let tags: string[] = [];
-  try {
-    tags = JSON.parse(activeCaseStudy.tags);
-  } catch {
-    tags = [];
-  }
+  const customMatch: PortfolioProject | undefined = [
+    ...CUSTOM_SOFTWARE_PROJECTS,
+    ...COMPANY_PROFILE_WORKS,
+  ].find((item) => String(item.id) === String(activeCaseStudy.id));
 
-  const title =
-    lang === "ar" ? activeCaseStudy.title_ar : activeCaseStudy.title_en;
-  const summary =
-    lang === "ar" ? activeCaseStudy.summary_ar : activeCaseStudy.summary_en;
-  const metrics =
-    lang === "ar" ? activeCaseStudy.metrics_ar : activeCaseStudy.metrics_en;
+  const project: PortfolioProject =
+    customMatch || dbProjectToPortfolioProject(activeCaseStudy, lang);
 
-  const resolveProjectImage = (key: string) => {
-    const bp = process.env.NEXT_PUBLIC_BASE_PATH || "";
-    if (key && (key.startsWith("http") || key.startsWith("data:"))) {
-      return key;
-    }
-    if (key && key.startsWith("/")) {
-      return `${bp}${key}`;
-    }
-    if (key === "project-fintech") return `${bp}/images/project-fintech.png?v=2`;
-    if (key === "project-devtools") return `${bp}/images/project-devtools.png?v=2`;
-    if (key === "project-health") return `${bp}/images/project-health.png?v=2`;
-    if (key === "project-erp") return `${bp}/images/project-erp.png?v=2`;
-    return `${bp}/images/ali-logo.jpg`;
-  };
+  const galleryImages =
+    project.gallery.length > 0 ? project.gallery : [project.mainImage];
 
-  const imgSrc = resolveProjectImage(activeCaseStudy.image_url);
-
-  const challengeText = summary;
+  const challengeText = project.challenge || project.description;
   const solutionText =
-    metrics ||
-    (lang === "ar"
-      ? "تم تطوير النظام بمعمارية نظيفة وأداء عالٍ وتوافق كامل مع كافة الأجهزة."
-      : "Engineered with clean architecture, responsive UI, and high production reliability.");
+    project.solution ||
+    (lang === "ar" ? activeCaseStudy.metrics_ar : activeCaseStudy.metrics_en);
 
   return (
     <AnimatePresence>
@@ -74,13 +82,16 @@ export function ProjectCaseStudyModal() {
           exit={{ opacity: 0, scale: 0.94, y: 20 }}
           transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
           onClick={(e) => e.stopPropagation()}
+          role="dialog"
+          aria-modal="true"
+          aria-label={project.title}
           className="relative my-auto w-full max-w-4xl overflow-hidden rounded-[32px] border border-slate-200/90 bg-white shadow-2xl dark:border-white/[0.14] dark:bg-[#090d18] max-h-[90vh] flex flex-col"
         >
           {/* Floating Close Button */}
           <button
             type="button"
             onClick={() => setActiveCaseStudy(null)}
-            aria-label="Close modal"
+            aria-label={lang === "ar" ? "إغلاق" : "Close modal"}
             className="absolute top-4 end-4 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white backdrop-blur-md transition hover:scale-105 hover:bg-black/80"
           >
             <X className="h-5 w-5" />
@@ -88,166 +99,330 @@ export function ProjectCaseStudyModal() {
 
           {/* Scrollable Modal Body */}
           <div className="overflow-y-auto">
-            {/* Widescreen Hero Image Banner */}
-            <div className="relative aspect-[16/9] max-h-[340px] w-full overflow-hidden bg-slate-950">
+            {/* 1. PROJECT OVERVIEW: Hero Image Banner & Header */}
+            <div
+              onClick={() => setZoomIndex(0)}
+              className="group relative aspect-[16/9] max-h-[360px] w-full cursor-zoom-in overflow-hidden bg-slate-950"
+            >
               <img
-                src={imgSrc}
-                alt={title}
-                className="h-full w-full object-cover object-center"
+                src={project.mainImage}
+                alt={project.title}
+                className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#090d18] via-black/30 to-transparent" />
 
+              <span className="absolute top-4 start-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-md">
+                <ZoomIn className="h-3.5 w-3.5 text-theme-accent" />
+                <span>{lang === "ar" ? "اضغط لتكبير الصورة" : "Click to Zoom"}</span>
+              </span>
+
               <div className="absolute bottom-5 inset-x-6 flex flex-wrap items-end justify-between gap-4">
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-full border border-white/20 bg-white/10 backdrop-blur-md px-3.5 py-1 text-xs font-bold text-white">
-                      {activeCaseStudy.category}
-                    </span>
-                    <span className="rounded-full border border-white/15 bg-black/50 backdrop-blur-md px-3 py-1 font-mono text-xs text-slate-200">
-                      {activeCaseStudy.year}
-                    </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {project.categories.map((cat) => (
+                      <span
+                        key={cat}
+                        className="rounded-full border border-white/20 bg-white/10 backdrop-blur-md px-3.5 py-1 text-xs font-bold text-white"
+                      >
+                        {cat}
+                      </span>
+                    ))}
+                    {project.status && (
+                      <span className="rounded-full border border-emerald-400/30 bg-emerald-500/20 backdrop-blur-md px-3 py-1 text-xs font-bold text-emerald-200">
+                        {project.status}
+                      </span>
+                    )}
+                    {project.year && (
+                      <span className="rounded-full border border-white/15 bg-black/50 backdrop-blur-md px-3 py-1 font-mono text-xs text-slate-200">
+                        {project.year}
+                      </span>
+                    )}
                   </div>
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-white drop-shadow">
-                    {title}
+                    {project.title}
                   </h2>
                 </div>
               </div>
             </div>
 
-            {/* Case Study Details Content */}
             <div className="p-6 sm:p-9 space-y-8">
-              {/* Executive Summary & Impact Highlight */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                <p className="lg:col-span-7 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-[1.9]">
-                  {summary}
-                </p>
-
-                <div className="lg:col-span-5 rounded-2xl border border-slate-200/90 bg-slate-50/90 p-5 dark:border-white/[0.1] dark:bg-white/[0.04]">
-                  <div className="flex items-center gap-2 text-xs font-bold text-theme-accent mb-1.5">
-                    <Sparkles className="h-4 w-4" />
-                    <span>
-                      {lang === "ar"
-                        ? "الأثر الهندسي والنتيجة المحققة"
-                        : "MEASURED ENGINEERING IMPACT"}
-                    </span>
-                  </div>
-                  <p className="text-sm font-bold text-slate-900 dark:text-white leading-relaxed">
-                    {metrics}
-                  </p>
-                </div>
-              </div>
-
-              {/* Challenge vs Solution Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5 dark:border-white/[0.08] dark:bg-white/[0.02] space-y-2">
-                  <span className="font-mono text-xs font-bold text-theme-accent">
-                    01 // {lang === "ar" ? "التحدي البرمجي" : "THE CHALLENGE"}
+              {/* Overview Description & Outcome */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div className="lg:col-span-7 space-y-2">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-theme-accent">
+                    {lang === "ar" ? "نظرة عامة على المشروع" : "PROJECT OVERVIEW"}
                   </span>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-[1.85]">
-                    {challengeText}
+                  <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-[1.9]">
+                    {project.description}
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5 dark:border-white/[0.08] dark:bg-white/[0.02] space-y-2">
-                  <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                    02 // {lang === "ar" ? "الحل المعماري" : "ARCHITECTURAL SOLUTION"}
-                  </span>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-[1.85]">
-                    {solutionText}
-                  </p>
-                </div>
+                {solutionText && (
+                  <div className="lg:col-span-5 rounded-2xl border border-slate-200/90 bg-slate-50/90 p-5 dark:border-white/[0.1] dark:bg-white/[0.04]">
+                    <div className="flex items-center gap-2 text-xs font-bold text-theme-accent mb-1.5">
+                      <Sparkles className="h-4 w-4" />
+                      <span>
+                        {lang === "ar"
+                          ? "الأثر والنتيجة المحققة"
+                          : "PROJECT OUTCOME & IMPACT"}
+                      </span>
+                    </div>
+                    <p className="text-sm font-bold text-slate-900 dark:text-white leading-relaxed">
+                      {solutionText}
+                    </p>
+                  </div>
+                )}
               </div>
 
-              {/* 3-Layer Full-Stack Architecture Breakdown */}
-              <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-4">
-                  {lang === "ar"
-                    ? "مخطط المعمارية التقنية للمشروع (Full-Stack Architecture):"
-                    : "System Architecture Layers:"}
-                </h3>
+              {/* 2. PROJECT DETAILS: Challenge, Solution, Goals & Features */}
+              {(challengeText ||
+                solutionText ||
+                (project.goals && project.goals.length > 0) ||
+                project.features.length > 0) && (
+                <div className="space-y-4">
+                  <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                    {lang === "ar" ? "تفاصيل المشروع" : "Project Details"}
+                  </h3>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-white/[0.08] dark:bg-white/[0.03] space-y-2">
-                    <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
-                      <Layers className="h-4 w-4 text-theme-accent" />
-                      <span>{lang === "ar" ? "طبقة الواجهة (UI)" : "Frontend Layer"}</span>
-                    </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                      {lang === "ar"
-                        ? "واجهات متجاوبة، SSR/ISR، وإدارة حالة فورية مع تجربة مستخدم سلسة."
-                        : "Responsive SSR/ISR interfaces with optimistic state updates."}
-                    </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    {challengeText && (
+                      <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5 dark:border-white/[0.08] dark:bg-white/[0.02] space-y-2">
+                        <span className="font-mono text-xs font-bold text-theme-accent">
+                          01 // {lang === "ar" ? "المشكلة / نطاق المشروع" : "PROBLEM & SCOPE"}
+                        </span>
+                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-[1.85]">
+                          {challengeText}
+                        </p>
+                      </div>
+                    )}
+
+                    {solutionText && (
+                      <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5 dark:border-white/[0.08] dark:bg-white/[0.02] space-y-2">
+                        <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                          02 // {lang === "ar" ? "الحل المنفّذ" : "IMPLEMENTED SOLUTION"}
+                        </span>
+                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-[1.85]">
+                          {solutionText}
+                        </p>
+                      </div>
+                    )}
                   </div>
 
-                  <div className="rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-white/[0.08] dark:bg-white/[0.03] space-y-2">
-                    <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
-                      <Server className="h-4 w-4 text-theme-accent" />
-                      <span>{lang === "ar" ? "طبقة الخلفية (API)" : "Backend & API"}</span>
+                  {project.goals && project.goals.length > 0 && (
+                    <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5 dark:border-white/[0.08] dark:bg-white/[0.02] space-y-3">
+                      <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
+                        <Target className="h-4 w-4 text-theme-accent" />
+                        <span>{lang === "ar" ? "أهداف المشروع" : "Project Goals"}</span>
+                      </div>
+                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {project.goals.map((goal) => (
+                          <li
+                            key={goal}
+                            className="flex items-start gap-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300"
+                          >
+                            <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
+                            <span>{goal}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                      {lang === "ar"
-                        ? "خدمات معيارية، فحص صلاحيات RBAC/JWT، ومعالجة طلبات عالية الأداء."
-                        : "Modular service endpoints, RBAC/JWT guards, and event queues."}
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-white/[0.08] dark:bg-white/[0.03] space-y-2">
-                    <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
-                      <Database className="h-4 w-4 text-theme-accent" />
-                      <span>{lang === "ar" ? "طبقة البيانات (Data)" : "Database & Cache"}</span>
-                    </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                      {lang === "ar"
-                        ? "جداول علائقية مفهرسة مع تخزين مؤقت لتقليص زمن الاستعلام."
-                        : "Indexed relational tables with in-memory caching for low latency."}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Tech Stack & Action Footer */}
-              <div className="pt-5 border-t border-slate-200/80 dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex flex-wrap gap-2" dir="ltr">
-                  {tags.map((t) => (
-                    <span
-                      key={t}
-                      className="inline-flex items-center gap-1 rounded-full border border-slate-200/90 bg-slate-100/80 px-3 py-1 font-mono text-xs font-semibold text-slate-700 dark:border-white/[0.09] dark:bg-white/[0.05] dark:text-slate-200"
-                    >
-                      <CheckCircle2 className="h-3 w-3 text-emerald-500" />
-                      {t}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="flex items-center gap-3 shrink-0">
-                  {activeCaseStudy.github_url && (
-                    <a
-                      href={activeCaseStudy.github_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-white px-5 py-3 text-xs sm:text-sm font-bold text-slate-800 transition hover:bg-slate-100 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
-                    >
-                      <Github className="h-4 w-4" />
-                      <span>{lang === "ar" ? "الكود المصدري" : "Source Code"}</span>
-                    </a>
                   )}
 
-                  {activeCaseStudy.live_url && (
-                    <a
-                      href={activeCaseStudy.live_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-cinema-primary inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-xs sm:text-sm font-bold"
-                    >
-                      <span>{lang === "ar" ? "فتح المنصة الحية" : "Launch Live Demo"}</span>
-                      <ExternalLink className="h-4 w-4" />
-                    </a>
+                  {project.features.length > 0 && (
+                    <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5 dark:border-white/[0.08] dark:bg-white/[0.02] space-y-3">
+                      <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
+                        <Layers className="h-4 w-4 text-theme-accent" />
+                        <span>{lang === "ar" ? "أهم المميزات" : "Key Features"}</span>
+                      </div>
+                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {project.features.map((feat) => (
+                          <li
+                            key={feat}
+                            className="flex items-start gap-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300"
+                          >
+                            <CheckCircle2 className="h-4 w-4 text-theme-accent shrink-0 mt-0.5" />
+                            <span>{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   )}
                 </div>
+              )}
+
+              {/* 3. MY ROLE (Only displays verified roles from project data) */}
+              {project.role.length > 0 && (
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
+                    <Briefcase className="h-4 w-4 text-theme-accent" />
+                    <span>{lang === "ar" ? "دوري في تنفيذ المشروع" : "My Role"}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2.5" dir="ltr">
+                    {project.role.map((roleItem) => (
+                      <span
+                        key={roleItem}
+                        className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-800 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-slate-100"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                        <span>{roleItem}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 4. PROJECT GALLERY (Multi-image strip + zoom support) */}
+              {galleryImages.length > 0 && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
+                      <Images className="h-4 w-4 text-theme-accent" />
+                      <span>{lang === "ar" ? "معرض صور المشروع" : "Project Gallery"}</span>
+                    </div>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {lang === "ar" ? "اضغط على أي صورة للتكبير" : "Click any image to zoom"}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {galleryImages.map((src, idx) => (
+                      <button
+                        key={`${src}-${idx}`}
+                        type="button"
+                        onClick={() => setZoomIndex(idx)}
+                        className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-950 text-start dark:border-white/[0.1]"
+                      >
+                        <img
+                          src={src}
+                          alt={`${project.title} ${idx + 1}`}
+                          loading="lazy"
+                          className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition group-hover:bg-black/35">
+                          <ZoomIn className="h-5 w-5 text-white opacity-0 transition group-hover:opacity-100" />
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 5. TECHNOLOGIES USED & 6. PROJECT LINKS (No fake links shown) */}
+              <div className="pt-5 border-t border-slate-200/80 dark:border-white/[0.08] flex flex-col gap-5">
+                {project.technologies.length > 0 && (
+                  <div className="space-y-2.5">
+                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      {lang === "ar" ? "التقنيات المستخدمة" : "Technologies Used"}
+                    </h3>
+                    <div className="flex flex-wrap gap-2" dir="ltr">
+                      {project.technologies.map((tech) => {
+                        const profile = getTechBrandProfile(tech, "frontend");
+                        return (
+                          <span
+                            key={tech}
+                            className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-slate-100/80 px-3.5 py-1.5 font-mono text-xs font-semibold text-slate-800 dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-slate-200"
+                          >
+                            <span className="shrink-0">{profile.renderLogo("h-4 w-4")}</span>
+                            <span>{tech}</span>
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {(project.liveUrl || project.githubUrl) && (
+                  <div className="flex flex-wrap items-center justify-end gap-3">
+                    {project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-white px-5 py-3 text-xs sm:text-sm font-bold text-slate-800 transition hover:bg-slate-100 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
+                      >
+                        <Github className="h-4 w-4" />
+                        <span>
+                          {lang === "ar" ? "مستودع GitHub" : "GitHub Repository"}
+                        </span>
+                      </a>
+                    )}
+
+                    {project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-cinema-primary inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-xs sm:text-sm font-bold"
+                      >
+                        <span>{lang === "ar" ? "المعاينة الحية" : "Live Demo"}</span>
+                        <ExternalLink className="h-4 w-4" />
+                      </a>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>
         </motion.div>
+
+        {/* Fullscreen Image Zoom Lightbox */}
+        {zoomIndex !== null && galleryImages[zoomIndex] && (
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              setZoomIndex(null);
+            }}
+            className="fixed inset-0 z-[210] flex items-center justify-center bg-black/92 backdrop-blur-xl p-4 sm:p-8"
+          >
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setZoomIndex(null);
+              }}
+              aria-label={lang === "ar" ? "إغلاق التكبير" : "Close zoom"}
+              className="absolute top-5 end-5 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition hover:bg-white/20"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            {galleryImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setZoomIndex(
+                      (zoomIndex - 1 + galleryImages.length) % galleryImages.length
+                    );
+                  }}
+                  aria-label="Previous image"
+                  className="absolute start-4 sm:start-8 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition hover:bg-black/90"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setZoomIndex((zoomIndex + 1) % galleryImages.length);
+                  }}
+                  aria-label="Next image"
+                  className="absolute end-4 sm:end-8 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition hover:bg-black/90"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </>
+            )}
+
+            <img
+              src={galleryImages[zoomIndex]}
+              alt={`${project.title} zoomed`}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[88vh] max-w-[94vw] rounded-2xl object-contain shadow-2xl border border-white/10"
+            />
+          </div>
+        )}
       </motion.div>
     </AnimatePresence>
   );
