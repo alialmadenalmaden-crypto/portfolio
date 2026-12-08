@@ -49,8 +49,15 @@ export default function RootLayout({
       dir="rtl"
       data-accent="titanium"
       suppressHydrationWarning
-      className={`dark ${alexandria.variable} ${outfit.variable} ${jetbrainsMono.variable}`}
+      className={`${alexandria.variable} ${outfit.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var s=sessionStorage.getItem("luxury_portfolio_theme_override");var d=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;var m=(s==="light"||s==="dark")?s:(d?"dark":"light");var r=document.documentElement;r.classList.remove("dark","light");r.classList.add(m);}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body className="min-h-screen flex flex-col font-sans antialiased cinematic-canvas selection:bg-slate-600 selection:text-white">
         {/* Soft Ambient Aurora Backlights */}
         <div

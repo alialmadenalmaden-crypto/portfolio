@@ -60,18 +60,62 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   useEffect(() => {
-    const savedTheme = (localStorage.getItem("luxury_portfolio_theme") as ThemeMode) || "dark";
+    // Clear legacy permanent theme override so every fresh visit follows device system theme automatically
+    try {
+      localStorage.removeItem("luxury_portfolio_theme");
+    } catch {
+      // Ignore storage errors
+    }
+
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const getSystemTheme = (): ThemeMode =>
+      mediaQuery.matches ? "dark" : "light";
+
+    let sessionOverride: ThemeMode | null = null;
+    try {
+      const raw = sessionStorage.getItem("luxury_portfolio_theme_override");
+      if (raw === "light" || raw === "dark") {
+        sessionOverride = raw;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    const initialTheme: ThemeMode = sessionOverride || getSystemTheme();
     const savedLang = (localStorage.getItem("luxury_portfolio_lang") as Language) || "ar";
     const fixedAccent: AccentTheme = "titanium";
-    setThemeState(savedTheme);
+
+    setThemeState(initialTheme);
     setLangState(savedLang);
     setAccentState(fixedAccent);
-    applyThemeAndDirection(savedTheme, savedLang, fixedAccent);
+    applyThemeAndDirection(initialTheme, savedLang, fixedAccent);
+
+    const handleSystemThemeChange = (e: MediaQueryListEvent) => {
+      try {
+        sessionStorage.removeItem("luxury_portfolio_theme_override");
+      } catch {
+        // Ignore storage errors
+      }
+      const nextTheme: ThemeMode = e.matches ? "dark" : "light";
+      const currentLang =
+        (localStorage.getItem("luxury_portfolio_lang") as Language) || "ar";
+      setThemeState(nextTheme);
+      applyThemeAndDirection(nextTheme, currentLang, fixedAccent);
+    };
+
+    mediaQuery.addEventListener("change", handleSystemThemeChange);
+    return () => {
+      mediaQuery.removeEventListener("change", handleSystemThemeChange);
+    };
   }, [applyThemeAndDirection]);
 
   const setTheme = (newTheme: ThemeMode) => {
     setThemeState(newTheme);
-    localStorage.setItem("luxury_portfolio_theme", newTheme);
+    try {
+      sessionStorage.setItem("luxury_portfolio_theme_override", newTheme);
+    } catch {
+      // Ignore storage errors
+    }
     applyThemeAndDirection(newTheme, lang, accent);
   };
 
