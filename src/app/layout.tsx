@@ -30,9 +30,8 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "علي المعدن | مهندس برمجيات ومطور Full-Stack",
-  description:
-    "الموقع الشخصي ومعرض الأعمال البرمجية — مهندس برمجيات ومطور Full-Stack متخصص في بناء المنصات وتطبيقات الويب الحديثة.",
+  title: "المعرض الشخصي | Portfolio",
+  description: "الموقع الشخصي ومعرض الأعمال البرمجية.",
   icons: {
     icon: "/images/ali-logo.jpg",
     apple: "/images/ali-logo.jpg",

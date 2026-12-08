@@ -56,12 +56,16 @@ export function Navbar() {
               />
             </div>
             <div className="flex flex-col">
-              <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-tight">
-                {profileName}
-              </span>
-              <span className="text-[10px] sm:text-[11px] text-theme-accent font-medium">
-                {data?.profile?.badge_text || "Full-Stack Architect"}
-              </span>
+              {profileName && (
+                <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-tight">
+                  {profileName}
+                </span>
+              )}
+              {data?.profile?.badge_text && (
+                <span className="text-[10px] sm:text-[11px] text-theme-accent font-medium">
+                  {data.profile.badge_text}
+                </span>
+              )}
             </div>
           </Link>
 

@@ -28,21 +28,22 @@ export function LuxuryProjectCard({
   const summary = lang === "ar" ? project.summary_ar : project.summary_en;
   const metrics = lang === "ar" ? project.metrics_ar : project.metrics_en;
 
-  const resolveProjectImage = (key: string, idx: number) => {
+  const resolveProjectImage = (key: string) => {
     const bp = process.env.NEXT_PUBLIC_BASE_PATH || "";
-    if (key && key.startsWith("http")) {
+    if (key && (key.startsWith("http") || key.startsWith("data:"))) {
       return key;
     }
     if (key && key.startsWith("/")) {
       return `${bp}${key}`;
     }
-    if (key === "project-fintech" || idx === 1) return `${bp}/images/project-fintech.png?v=2`;
-    if (key === "project-devtools" || idx === 2) return `${bp}/images/project-devtools.png?v=2`;
-    if (key === "project-health" || idx === 3) return `${bp}/images/project-health.png?v=2`;
-    return `${bp}/images/project-erp.png?v=2`;
+    if (key === "project-fintech") return `${bp}/images/project-fintech.png?v=2`;
+    if (key === "project-devtools") return `${bp}/images/project-devtools.png?v=2`;
+    if (key === "project-health") return `${bp}/images/project-health.png?v=2`;
+    if (key === "project-erp") return `${bp}/images/project-erp.png?v=2`;
+    return `${bp}/images/ali-logo.jpg`;
   };
 
-  const imgSrc = resolveProjectImage(project.image_url, index);
+  const imgSrc = resolveProjectImage(project.image_url);
 
   return (
     <Tilt3DCard intensity={5}>
@@ -132,26 +133,30 @@ export function LuxuryProjectCard({
                 <span>{lang === "ar" ? "دراسة الحالة" : "Case Study"}</span>
               </button>
 
-              <a
-                href={project.github_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-white/80 px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:text-slate-950 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/[0.09]"
-              >
-                <Github className="h-3.5 w-3.5" />
-                <span>GitHub</span>
-              </a>
+              {project.github_url && (
+                <a
+                  href={project.github_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-white/80 px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:text-slate-950 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/[0.09]"
+                >
+                  <Github className="h-3.5 w-3.5" />
+                  <span>GitHub</span>
+                </a>
+              )}
             </div>
 
-            <a
-              href={project.live_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-cinema-primary inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold"
-            >
-              <span>{lang === "ar" ? "معاينة المنصة" : "Live Preview"}</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
+            {project.live_url && (
+              <a
+                href={project.live_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-cinema-primary inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold"
+              >
+                <span>{lang === "ar" ? "معاينة المنصة" : "Live Preview"}</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            )}
           </div>
         </div>
       </article>

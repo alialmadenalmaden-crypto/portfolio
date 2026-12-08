@@ -1,4 +1,4 @@
-import type { ProfileData } from "@/lib/db";
+import type { ProfileData } from "@/lib/types";
 
 export interface CustomSocialItem {
   id: string;
@@ -60,12 +60,7 @@ export function parseCustomSocials(raw?: string | null): CustomSocialItem[] {
 
 export function getAllSocialLinks(profile?: ProfileData | null): ResolvedSocialLink[] {
   if (!profile) {
-    return [
-      { id: "github", platform: "github", label: "GitHub", url: "https://github.com" },
-      { id: "linkedin", platform: "linkedin", label: "LinkedIn", url: "https://linkedin.com" },
-      { id: "whatsapp", platform: "whatsapp", label: "WhatsApp", url: "https://wa.me" },
-      { id: "telegram", platform: "telegram", label: "Telegram", url: "https://t.me" },
-    ];
+    return [];
   }
 
   const standard: Array<{ id: string; platform: string; label: string; url?: string }> = [

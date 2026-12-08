@@ -6,7 +6,7 @@ import { LuxuryProjectCard } from "@/components/LuxuryProjectCard";
 import { Sparkles } from "lucide-react";
 
 export default function ProjectsPage() {
-  const { lang, data } = useApp();
+  const { lang, data, loading } = useApp();
   const projects = data?.projects || [];
   const [filter, setFilter] = useState<string>("ALL");
 
@@ -20,7 +20,7 @@ export default function ProjectsPage() {
     <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-16">
       <div className="cinema-card p-7 sm:p-10 mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-2.5 max-w-2xl">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-theme-accent">
             <Sparkles className="h-3.5 w-3.5" />
             <span>{lang === "ar" ? "معرض الأعمال والمشاريع" : "FEATURED WORKS"}</span>
           </div>
@@ -62,16 +62,22 @@ export default function ProjectsPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {filtered.map((proj, idx) => (
-          <LuxuryProjectCard
-            key={proj.id}
-            project={proj}
-            index={idx}
-            lang={lang}
-          />
-        ))}
-      </div>
+      {filtered.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {filtered.map((proj, idx) => (
+            <LuxuryProjectCard
+              key={proj.id}
+              project={proj}
+              index={idx}
+              lang={lang}
+            />
+          ))}
+        </div>
+      ) : !loading ? (
+        <div className="cinema-card p-12 text-center text-sm font-medium text-slate-500 dark:text-slate-400">
+          {lang === "ar" ? "لا توجد مشاريع مضافة حالياً." : "No projects added yet."}
+        </div>
+      ) : null}
     </div>
   );
 }

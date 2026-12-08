@@ -23,10 +23,14 @@ export function Footer() {
       <div className="cinema-card p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-400">
           <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-          <span className="font-bold text-slate-900 dark:text-white">
-            {profileName}
-          </span>
-          <span>•</span>
+          {profileName && (
+            <>
+              <span className="font-bold text-slate-900 dark:text-white">
+                {profileName}
+              </span>
+              <span>•</span>
+            </>
+          )}
           <span>
             {lang === "ar"
               ? `جميع الحقوق محفوظة © ${new Date().getFullYear()}`

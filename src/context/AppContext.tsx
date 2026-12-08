@@ -95,36 +95,31 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     applyThemeAndDirection(theme, lang, newAccent);
   };
 
+  useEffect(() => {
+    // Clear any legacy local caches from older static builds
+    try {
+      localStorage.removeItem("luxury_portfolio_local_data");
+      localStorage.removeItem("portfolio_live_cache_v1");
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
   const refreshData = useCallback(async () => {
     try {
       const res = await fetch("/api/portfolio", { cache: "no-store" });
       if (res.ok) {
         const json = await res.json();
         setData(json);
-        try {
-          localStorage.setItem("portfolio_live_cache_v1", JSON.stringify(json));
-        } catch {
-          // Ignore quota errors
-        }
         setLoading(false);
         return;
       }
     } catch {
-      // Static hosting fallback below
+      // Fallback below if API unavailable
     }
 
-    try {
-      const cached = localStorage.getItem("portfolio_live_cache_v1");
-      if (cached) {
-        setData(JSON.parse(cached));
-      } else {
-        setData(FALLBACK_PORTFOLIO_DATA);
-      }
-    } catch {
-      setData(FALLBACK_PORTFOLIO_DATA);
-    } finally {
-      setLoading(false);
-    }
+    setData(FALLBACK_PORTFOLIO_DATA);
+    setLoading(false);
   }, []);
 
   useEffect(() => {

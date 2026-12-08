@@ -109,7 +109,7 @@ export async function PUT(request: Request) {
             bio_p1_en: p.bio_p1_en || "",
             bio_p2_ar: p.bio_p2_ar || "",
             bio_p2_en: p.bio_p2_en || "",
-            avatar_url: p.avatar_url || "/images/hero-portrait.png?v=2",
+            avatar_url: p.avatar_url || "",
             projects_count: Number(p.projects_count) || 0,
             years_experience: Number(p.years_experience) || 0,
             clients_count: Number(p.clients_count) || 0,
@@ -139,21 +139,63 @@ export async function PUT(request: Request) {
           method: "POST",
           body: {
             title_ar: pr.title_ar,
-            title_en: pr.title_en,
+            title_en: pr.title_en || pr.title_ar,
             summary_ar: pr.summary_ar,
-            summary_en: pr.summary_en,
+            summary_en: pr.summary_en || pr.summary_ar,
             category: pr.category || "Full-Stack",
             tags: parsedTags,
-            image_url: pr.image_url || "project-erp",
-            live_url: pr.live_url || "https://example.com",
-            github_url: pr.github_url || "https://github.com",
-            metrics_ar: pr.metrics_ar || "أداء عالٍ ومعمارية نظيفة",
-            metrics_en: pr.metrics_en || "High performance & clean architecture",
+            image_url: pr.image_url || "",
+            live_url: pr.live_url || "",
+            github_url: pr.github_url || "",
+            metrics_ar: pr.metrics_ar || "",
+            metrics_en: pr.metrics_en || "",
             featured: 1,
-            year: pr.year || "2026",
+            year: pr.year || String(new Date().getFullYear()),
           },
           prefer: "return=minimal",
         });
+        return NextResponse.json({ ok: true });
+      }
+
+      if (body.type === "clear_all_data") {
+        await Promise.all([
+          supabaseRequest("projects?id=gt.0", { method: "DELETE" }),
+          supabaseRequest("skills?id=gt.0", { method: "DELETE" }),
+          supabaseRequest("experiences?id=gt.0", { method: "DELETE" }),
+          supabaseRequest("profile?id=eq.1", {
+            method: "PATCH",
+            body: {
+              name_ar: "",
+              name_en: "",
+              title_ar: "",
+              title_en: "",
+              badge_text: "",
+              headline_ar: "",
+              headline_en: "",
+              bio_p1_ar: "",
+              bio_p1_en: "",
+              bio_p2_ar: "",
+              bio_p2_en: "",
+              avatar_url: "",
+              projects_count: 0,
+              years_experience: 0,
+              clients_count: 0,
+              commits_count: 0,
+              location_ar: "",
+              location_en: "",
+              email: "",
+              phone: "",
+              github_url: "",
+              linkedin_url: "",
+              whatsapp_url: "",
+              telegram_url: "",
+              instagram_url: "",
+              facebook_url: "",
+              custom_socials: "[]",
+            },
+            prefer: "return=minimal",
+          }),
+        ]);
         return NextResponse.json({ ok: true });
       }
 
@@ -215,7 +257,7 @@ export async function PUT(request: Request) {
       `).run(
         p.name_ar, p.name_en, p.title_ar, p.title_en, p.badge_text,
         p.headline_ar, p.headline_en, p.bio_p1_ar, p.bio_p1_en, p.bio_p2_ar, p.bio_p2_en,
-        p.avatar_url || "/images/hero-portrait.png?v=2",
+        p.avatar_url || "",
         Number(p.projects_count) || 0, Number(p.years_experience) || 0,
         Number(p.clients_count) || 0, Number(p.commits_count) || 0,
         p.location_ar, p.location_en, p.email, p.phone,
@@ -232,19 +274,34 @@ export async function PUT(request: Request) {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(
         pr.title_ar,
-        pr.title_en,
+        pr.title_en || pr.title_ar,
         pr.summary_ar,
-        pr.summary_en,
+        pr.summary_en || pr.summary_ar,
         pr.category || "Full-Stack",
         normalizeProjectTags(pr.tags),
-        pr.image_url || "project-erp",
-        pr.live_url || "https://example.com",
-        pr.github_url || "https://github.com",
-        pr.metrics_ar || "أداء عالٍ ومعمارية نظيفة",
-        pr.metrics_en || "High performance & clean architecture",
+        pr.image_url || "",
+        pr.live_url || "",
+        pr.github_url || "",
+        pr.metrics_ar || "",
+        pr.metrics_en || "",
         1,
-        pr.year || "2026"
+        pr.year || String(new Date().getFullYear())
       );
+      return NextResponse.json({ ok: true });
+    }
+
+    if (body.type === "clear_all_data") {
+      db.exec("DELETE FROM projects; DELETE FROM skills; DELETE FROM experiences;");
+      db.prepare(`
+        UPDATE profile SET
+          name_ar = '', name_en = '', title_ar = '', title_en = '', badge_text = '',
+          headline_ar = '', headline_en = '', bio_p1_ar = '', bio_p1_en = '', bio_p2_ar = '', bio_p2_en = '',
+          avatar_url = '', projects_count = 0, years_experience = 0, clients_count = 0, commits_count = 0,
+          location_ar = '', location_en = '', email = '', phone = '',
+          github_url = '', linkedin_url = '', whatsapp_url = '', telegram_url = '',
+          instagram_url = '', facebook_url = '', custom_socials = '[]'
+        WHERE id = 1
+      `).run();
       return NextResponse.json({ ok: true });
     }
 

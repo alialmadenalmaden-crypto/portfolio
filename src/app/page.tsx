@@ -13,6 +13,7 @@ import { VisitorCounterCard } from "@/components/VisitorCounterCard";
 import { SocialPlatformIcon } from "@/components/SocialPlatformIcon";
 import { CircuitServicesHub } from "@/components/CircuitServicesHub";
 import { resolveAvatarUrl, getAllSocialLinks } from "@/lib/media";
+import { getSkillDisplayName } from "@/lib/skillMeta";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
@@ -35,6 +36,7 @@ export default function HomePage() {
   const {
     lang,
     data,
+    loading,
   } = useApp();
 
   const p = data?.profile;
@@ -119,37 +121,40 @@ export default function HomePage() {
           {/* Editorial Content Column (7 cols) */}
           <div className="lg:col-span-7 space-y-6">
             <div className="space-y-3.5">
-              <p className="text-sm sm:text-base font-bold text-theme-accent tracking-wide">
-                {name} — {title}
-              </p>
+              {(name || title) && (
+                <p className="text-sm sm:text-base font-bold text-theme-accent tracking-wide">
+                  {name}
+                  {name && title ? " — " : ""}
+                  {title}
+                </p>
+              )}
 
-              <KineticHeading
-                as="h1"
-                text={
-                  lang === "ar"
-                    ? p?.headline_ar ||
-                      "أُصمّم وأبني منصات ويب متكاملة تجمع بين قوة المعمارية البرمجية وفخامة التجربة البصرية."
-                    : p?.headline_en ||
-                      "Architecting full-stack digital platforms where resilient engineering meets cinematic craft."
-                }
-                className="text-3xl sm:text-4xl lg:text-[45px] font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.48] sm:leading-[1.42]"
-              />
+              {loading && !p ? (
+                <div className="space-y-3 py-2">
+                  <div className="h-9 w-4/5 rounded-2xl bg-slate-200/70 dark:bg-white/10 animate-pulse" />
+                  <div className="h-9 w-3/5 rounded-2xl bg-slate-200/70 dark:bg-white/10 animate-pulse" />
+                </div>
+              ) : (lang === "ar" ? p?.headline_ar : p?.headline_en) ? (
+                <KineticHeading
+                  as="h1"
+                  text={(lang === "ar" ? p?.headline_ar : p?.headline_en) || ""}
+                  className="text-3xl sm:text-4xl lg:text-[45px] font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.48] sm:leading-[1.42]"
+                />
+              ) : null}
             </div>
 
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.35 }}
-              className="text-base sm:text-lg text-slate-600 dark:text-slate-300/90 leading-[1.9] max-w-2xl"
-            >
-              {lang === "ar"
-                ? p?.bio_p1_ar ||
-                  "أعمل على تطوير الأنظمة وتطبيقات الويب من الفكرة إلى الإطلاق — من تصميم قواعد البيانات والـ APIs الآمنة إلى بناء واجهات عصرية سريعة الاستجابة على كافة الأجهزة."
-                : p?.bio_p1_en ||
-                  "From relational database architecture and secure APIs to responsive, fluid interfaces across mobile, tablet, and desktop."}
-            </motion.p>
+            {(lang === "ar" ? p?.bio_p1_ar : p?.bio_p1_en) && (
+              <motion.p
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.35 }}
+                className="text-base sm:text-lg text-slate-600 dark:text-slate-300/90 leading-[1.9] max-w-2xl"
+              >
+                {lang === "ar" ? p?.bio_p1_ar : p?.bio_p1_en}
+              </motion.p>
+            )}
 
-            {/* Primary Actions + Smart Command Palette Trigger */}
+            {/* Primary Actions */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <a
                 href="#featured-works"
@@ -161,61 +166,67 @@ export default function HomePage() {
                 <DirectionalArrow className="h-4 w-4" />
               </a>
 
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-white/80 px-5 py-4 text-sm font-semibold text-slate-800 transition hover:bg-white dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.09]"
-              >
-                {copied ? (
-                  <>
-                    <Check className="h-4 w-4 text-emerald-400" />
-                    <span className="text-emerald-600 dark:text-emerald-400">
-                      {lang === "ar" ? "تم نسخ البريد!" : "Email Copied!"}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-4 w-4 text-slate-400" />
-                    <span>{lang === "ar" ? "نسخ البريد الإلكتروني" : "Copy Email"}</span>
-                  </>
-                )}
-              </button>
+              {email && (
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-white/80 px-5 py-4 text-sm font-semibold text-slate-800 transition hover:bg-white dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.09]"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="h-4 w-4 text-emerald-400" />
+                      <span className="text-emerald-600 dark:text-emerald-400">
+                        {lang === "ar" ? "تم نسخ البريد!" : "Email Copied!"}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-4 w-4 text-slate-400" />
+                      <span>{lang === "ar" ? "نسخ البريد الإلكتروني" : "Copy Email"}</span>
+                    </>
+                  )}
+                </button>
+              )}
             </div>
 
-            {/* Social Links & Core Stack Pills */}
-            <div className="pt-6 border-t border-slate-200/70 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-2" dir="ltr">
-                {["Next.js 15", "TypeScript", "Node.js", "PostgreSQL", "Prisma", "Tailwind"].map(
-                  (tech) => (
-                    <span
-                      key={tech}
-                      className="rounded-full border border-slate-200/90 bg-slate-100/80 px-3 py-1 text-xs font-medium text-slate-700 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-300"
-                    >
-                      {tech}
-                    </span>
-                  )
+            {/* Social Links & Core Stack Pills (Strictly from Database) */}
+            {(skills.length > 0 || getAllSocialLinks(p).length > 0) && (
+              <div className="pt-6 border-t border-slate-200/70 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
+                {skills.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {skills.slice(0, 6).map((sk) => (
+                      <span
+                        key={sk.id}
+                        className="rounded-full border border-slate-200/90 bg-slate-100/80 px-3 py-1 text-xs font-medium text-slate-700 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-300"
+                      >
+                        {getSkillDisplayName(sk.name, lang)}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {getAllSocialLinks(p).length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {getAllSocialLinks(p).map((s) => (
+                      <a
+                        key={s.id}
+                        href={s.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={s.label}
+                        title={s.label}
+                        className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200/80 bg-white/80 text-slate-700 transition hover:-translate-y-0.5 hover:text-slate-950 dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/[0.12]"
+                      >
+                        <SocialPlatformIcon platform={s.platform} className="h-4 w-4" />
+                      </a>
+                    ))}
+                  </div>
                 )}
               </div>
-
-              <div className="flex flex-wrap items-center gap-2.5">
-                {getAllSocialLinks(p).map((s) => (
-                  <a
-                    key={s.id}
-                    href={s.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={s.label}
-                    title={s.label}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200/80 bg-white/80 text-slate-700 transition hover:-translate-y-0.5 hover:text-slate-950 dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/[0.12]"
-                  >
-                    <SocialPlatformIcon platform={s.platform} className="h-4 w-4" />
-                  </a>
-                ))}
-              </div>
-            </div>
+            )}
           </div>
 
-          {/* 3D Tilt Photorealistic Studio Portrait Column (5 cols) */}
+          {/* 3D Tilt Portrait Column (5 cols) */}
           <div className="lg:col-span-5 flex justify-center">
             <div className="relative w-full max-w-[380px]">
               <div
@@ -225,29 +236,35 @@ export default function HomePage() {
 
               <Tilt3DCard intensity={9}>
                 <div className="relative rounded-[30px] border border-slate-200/90 bg-white/90 p-3 shadow-2xl dark:border-white/[0.14] dark:bg-[#0d1220]/90">
-                  <div className="relative aspect-[3/3.7] w-full overflow-hidden rounded-[22px] bg-slate-950">
+                  <div className="relative aspect-[3/3.7] w-full overflow-hidden rounded-[22px] bg-[#08080a]">
                     <img
                       src={resolveAvatarUrl(p?.avatar_url)}
-                      alt={name}
+                      alt={name || "Portfolio"}
                       className="h-full w-full object-cover object-top transition-transform duration-700 hover:scale-105"
                     />
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                   </div>
 
-                  <div className="absolute -bottom-4 inset-x-6 flex items-center justify-between rounded-2xl border border-slate-200/90 bg-white/95 backdrop-blur-xl px-5 py-3 shadow-xl dark:border-white/[0.12] dark:bg-[#111728]/95">
-                    <div>
-                      <p className="text-xs font-bold text-slate-900 dark:text-white">
-                        {name}
-                      </p>
-                      <p className="text-[11px] font-medium text-theme-accent">
-                        {p?.badge_text || "Full-Stack Architect"}
-                      </p>
+                  {(name || p?.badge_text) && (
+                    <div className="absolute -bottom-4 inset-x-6 flex items-center justify-between rounded-2xl border border-slate-200/90 bg-white/95 backdrop-blur-xl px-5 py-3 shadow-xl dark:border-white/[0.12] dark:bg-[#111728]/95">
+                      <div>
+                        {name && (
+                          <p className="text-xs font-bold text-slate-900 dark:text-white">
+                            {name}
+                          </p>
+                        )}
+                        {p?.badge_text && (
+                          <p className="text-[11px] font-medium text-theme-accent">
+                            {p.badge_text}
+                          </p>
+                        )}
+                      </div>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                        {lang === "ar" ? "متصل" : "Verified"}
+                      </span>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                      {lang === "ar" ? "متصل" : "Verified"}
-                    </span>
-                  </div>
+                  )}
                 </div>
               </Tilt3DCard>
             </div>
@@ -259,28 +276,28 @@ export default function HomePage() {
       <ScrollCameraSection className="mt-10 grid grid-cols-2 md:grid-cols-5 gap-4 sm:gap-5">
         {[
           {
-            val: p?.projects_count ?? 16,
+            val: p?.projects_count ?? 0,
             prefix: "+",
             labelAr: "مشاريع وأنظمة مكتملة",
             labelEn: "Completed Systems",
           },
           {
-            val: p?.years_experience ?? 4,
+            val: p?.years_experience ?? 0,
             prefix: "+",
             labelAr: "سنوات الخبرة العملية",
             labelEn: "Years of Experience",
           },
           {
-            val: p?.clients_count ?? 11,
+            val: p?.clients_count ?? 0,
             prefix: "+",
             labelAr: "عملاء وشركاء نجاح",
             labelEn: "Clients & Partners",
           },
           {
-            val: 99,
-            prefix: "%",
-            labelAr: "كفاءة واستقرار الأنظمة",
-            labelEn: "System Uptime & Quality",
+            val: skills.length,
+            prefix: "+",
+            labelAr: "مهارات وتقنيات متقنة",
+            labelEn: "Mastered Technologies",
           },
         ].map((stat, idx) => (
           <div
@@ -343,16 +360,22 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {projects.slice(0, 4).map((proj, idx) => (
-              <LuxuryProjectCard
-                key={proj.id}
-                project={proj}
-                index={idx}
-                lang={lang}
-              />
-            ))}
-          </div>
+          {projects.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {projects.slice(0, 4).map((proj, idx) => (
+                <LuxuryProjectCard
+                  key={proj.id}
+                  project={proj}
+                  index={idx}
+                  lang={lang}
+                />
+              ))}
+            </div>
+          ) : !loading ? (
+            <div className="cinema-card p-10 text-center text-sm font-medium text-slate-500 dark:text-slate-400">
+              {lang === "ar" ? "لا توجد مشاريع مضافة حالياً." : "No projects added yet."}
+            </div>
+          ) : null}
         </div>
       </ScrollCameraSection>
 
@@ -378,7 +401,13 @@ export default function HomePage() {
           />
         </div>
 
-        <MarqueeSpotlightSkills skills={skills} lang={lang} />
+        {skills.length > 0 ? (
+          <MarqueeSpotlightSkills skills={skills} lang={lang} />
+        ) : !loading ? (
+          <div className="cinema-card p-10 text-center text-sm font-medium text-slate-500 dark:text-slate-400">
+            {lang === "ar" ? "لا توجد مهارات مضافة حالياً." : "No skills added yet."}
+          </div>
+        ) : null}
       </ScrollCameraSection>
 
       {/* SCENE 05: ENGINEERING METHODOLOGY & CAREER EXPERIENCE */}
@@ -526,41 +555,49 @@ export default function HomePage() {
                 : "Send a message directly below and I will get back to you promptly."}
             </p>
 
-            <div className="space-y-3.5 pt-2">
-              <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 flex items-center justify-between dark:border-white/[0.08] dark:bg-white/[0.03]">
-                <div className="flex items-center gap-3">
-                  <Mail className="h-4 w-4 text-theme-accent" />
-                  <span className="font-mono text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
-                    {email}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="rounded-full border border-slate-200/80 bg-white p-2 text-slate-600 shadow-sm dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-slate-200"
-                >
-                  {copied ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-400" />
-                  ) : (
-                    <Copy className="h-3.5 w-3.5" />
-                  )}
-                </button>
-              </div>
+            {(email || p?.phone || location) && (
+              <div className="space-y-3.5 pt-2">
+                {email && (
+                  <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 flex items-center justify-between dark:border-white/[0.08] dark:bg-white/[0.03]">
+                    <div className="flex items-center gap-3">
+                      <Mail className="h-4 w-4 text-theme-accent" />
+                      <span className="font-mono text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
+                        {email}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleCopyEmail}
+                      className="rounded-full border border-slate-200/80 bg-white p-2 text-slate-600 shadow-sm dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-slate-200"
+                    >
+                      {copied ? (
+                        <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                  </div>
+                )}
 
-              <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 flex items-center gap-3 dark:border-white/[0.08] dark:bg-white/[0.03]">
-                <Phone className="h-4 w-4 text-theme-accent" />
-                <span dir="ltr" className="font-mono text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
-                  {p?.phone || "+966 50 123 4567"}
-                </span>
-              </div>
+                {p?.phone && (
+                  <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 flex items-center gap-3 dark:border-white/[0.08] dark:bg-white/[0.03]">
+                    <Phone className="h-4 w-4 text-theme-accent" />
+                    <span dir="ltr" className="font-mono text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
+                      {p.phone}
+                    </span>
+                  </div>
+                )}
 
-              <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 flex items-center gap-3 dark:border-white/[0.08] dark:bg-white/[0.03]">
-                <MapPin className="h-4 w-4 text-theme-accent" />
-                <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
-                  {location}
-                </span>
+                {location && (
+                  <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 flex items-center gap-3 dark:border-white/[0.08] dark:bg-white/[0.03]">
+                    <MapPin className="h-4 w-4 text-theme-accent" />
+                    <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
+                      {location}
+                    </span>
+                  </div>
+                )}
               </div>
-            </div>
+            )}
           </div>
 
           <form

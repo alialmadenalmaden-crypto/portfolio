@@ -38,21 +38,25 @@ export default function WhoAmIPage() {
           <div className="lg:col-span-5 flex justify-center">
             <div className="relative w-full max-w-[360px]">
               <div className="relative rounded-[28px] border border-slate-200/90 bg-white/90 p-3 shadow-2xl dark:border-white/[0.12] dark:bg-[#0d1220]/90">
-                <div className="relative aspect-[3/3.7] w-full overflow-hidden rounded-[20px] bg-slate-950">
+                <div className="relative aspect-[3/3.7] w-full overflow-hidden rounded-[20px] bg-[#08080a]">
                   <img
                     src={resolveAvatarUrl(p?.avatar_url)}
-                    alt={name}
+                    alt={name || "Portfolio"}
                     className="h-full w-full object-cover object-top"
                   />
                 </div>
-                <div className="mt-3 flex items-center justify-between px-2 py-1">
-                  <span className="text-sm font-bold text-slate-900 dark:text-white">
-                    {name}
-                  </span>
-                  <span className="text-xs font-medium text-theme-accent">
-                    {p?.badge_text || "Full-Stack Engineer"}
-                  </span>
-                </div>
+                {(name || p?.badge_text) && (
+                  <div className="mt-3 flex items-center justify-between px-2 py-1">
+                    <span className="text-sm font-bold text-slate-900 dark:text-white">
+                      {name}
+                    </span>
+                    {p?.badge_text && (
+                      <span className="text-xs font-medium text-theme-accent">
+                        {p.badge_text}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -63,26 +67,24 @@ export default function WhoAmIPage() {
               <span className="text-xs font-semibold text-theme-accent">
                 {lang === "ar" ? "من أنا" : "ABOUT ME"}
               </span>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white leading-[1.45]">
-                {title}
-              </h1>
+              {title && (
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white leading-[1.45]">
+                  {title}
+                </h1>
+              )}
             </div>
 
-            <p className="text-base sm:text-lg font-medium text-slate-800 dark:text-slate-100 leading-[1.8]">
-              {lang === "ar"
-                ? p?.bio_p1_ar ||
-                  "أتعامل مع تطوير البرمجيات كصناعة هندسية متكاملة تجمع بين دقة الأنظمة الخلفية وسلاسة التجربة البصرية."
-                : p?.bio_p1_en ||
-                  "I approach software development as a complete engineering craft uniting resilient backend systems with refined user experiences."}
-            </p>
+            {(lang === "ar" ? p?.bio_p1_ar : p?.bio_p1_en) && (
+              <p className="text-base sm:text-lg font-medium text-slate-800 dark:text-slate-100 leading-[1.8]">
+                {lang === "ar" ? p?.bio_p1_ar : p?.bio_p1_en}
+              </p>
+            )}
 
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300/90 leading-[1.9]">
-              {lang === "ar"
-                ? p?.bio_p2_ar ||
-                  "مع التركيز على بناء منصات ويب قوية وقابلة للصيانة، أتبع نهجاً منهجياً في حل التحديات التقنية عبر دورة التطوير الكاملة — من تصميم قواعد البيانات والـ APIs إلى بناء الواجهات والنشر السحابي."
-                : p?.bio_p2_en ||
-                  "Focused on building resilient, maintainable web platforms across the full development lifecycle—from database modeling and APIs to interfaces and cloud deployment."}
-            </p>
+            {(lang === "ar" ? p?.bio_p2_ar : p?.bio_p2_en) && (
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300/90 leading-[1.9]">
+                {lang === "ar" ? p?.bio_p2_ar : p?.bio_p2_en}
+              </p>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
               {[
@@ -105,7 +107,7 @@ export default function WhoAmIPage() {
             <div className="pt-4 grid grid-cols-2 gap-4">
               <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-5 text-center dark:border-white/[0.08] dark:bg-white/[0.03]">
                 <div className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">
-                  <AnimatedCounter value={p?.projects_count ?? 16} />
+                  <AnimatedCounter value={p?.projects_count ?? 0} />
                 </div>
                 <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
                   {lang === "ar" ? "مشاريع منفذة" : "Completed Projects"}
@@ -114,7 +116,7 @@ export default function WhoAmIPage() {
 
               <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-5 text-center dark:border-white/[0.08] dark:bg-white/[0.03]">
                 <div className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">
-                  <AnimatedCounter value={p?.years_experience ?? 4} />
+                  <AnimatedCounter value={p?.years_experience ?? 0} />
                 </div>
                 <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
                   {lang === "ar" ? "سنوات الخبرة" : "Years of Experience"}

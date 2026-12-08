@@ -84,44 +84,44 @@ export default function ContactPage() {
           </p>
 
           <div className="space-y-3.5 pt-2">
-            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 flex items-center justify-between dark:border-white/[0.08] dark:bg-white/[0.03]">
-              <div className="flex items-center gap-3">
-                <Mail className="h-4 w-4 text-theme-accent" />
-                <span className="font-mono text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
-                  {email}
+            {email && (
+              <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 flex items-center justify-between dark:border-white/[0.08] dark:bg-white/[0.03]">
+                <div className="flex items-center gap-3">
+                  <Mail className="h-4 w-4 text-theme-accent" />
+                  <span className="font-mono text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
+                    {email}
+                  </span>
+                </div>
+                <button
+                  onClick={copyEmail}
+                  className="rounded-full border border-slate-200/80 bg-white p-2 text-slate-600 shadow-sm dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-slate-200"
+                >
+                  {copied ? (
+                    <Check className="h-3.5 w-3.5 text-emerald-400" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                </button>
+              </div>
+            )}
+
+            {p?.phone && (
+              <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 flex items-center gap-3 dark:border-white/[0.08] dark:bg-white/[0.03]">
+                <Phone className="h-4 w-4 text-theme-accent" />
+                <span dir="ltr" className="font-mono text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
+                  {p.phone}
                 </span>
               </div>
-              <button
-                onClick={copyEmail}
-                className="rounded-full border border-slate-200/80 bg-white p-2 text-slate-600 shadow-sm dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-slate-200"
-              >
-                {copied ? (
-                  <Check className="h-3.5 w-3.5 text-emerald-400" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5" />
-                )}
-              </button>
-            </div>
+            )}
 
-            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 flex items-center gap-3 dark:border-white/[0.08] dark:bg-white/[0.03]">
-              <Phone className="h-4 w-4 text-theme-accent" />
-              <span dir="ltr" className="font-mono text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
-                {p?.phone || "+966 50 123 4567"}
-              </span>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 flex items-center gap-3 dark:border-white/[0.08] dark:bg-white/[0.03]">
-              <MapPin className="h-4 w-4 text-theme-accent" />
-              <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
-                {p
-                  ? lang === "ar"
-                    ? p.location_ar
-                    : p.location_en
-                  : lang === "ar"
-                  ? "الرياض / العمل عن بُعد"
-                  : "Riyadh / Remote"}
-              </span>
-            </div>
+            {(lang === "ar" ? p?.location_ar : p?.location_en) && (
+              <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 flex items-center gap-3 dark:border-white/[0.08] dark:bg-white/[0.03]">
+                <MapPin className="h-4 w-4 text-theme-accent" />
+                <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
+                  {lang === "ar" ? p?.location_ar : p?.location_en}
+                </span>
+              </div>
+            )}
           </div>
         </div>
 

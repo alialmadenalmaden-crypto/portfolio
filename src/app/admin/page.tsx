@@ -53,14 +53,69 @@ export default function AdminDashboardPage() {
     summary_ar: "",
     summary_en: "",
     category: "Full-Stack",
-    tags: "Next.js 15, TypeScript, PostgreSQL, Tailwind CSS",
-    image_url: "project-erp",
-    live_url: "https://example.com",
-    github_url: "https://github.com",
-    metrics_ar: "تحسين الأداء وسرعة الاستجابة بنسبة 60%",
-    metrics_en: "Improved response times and throughput by 60%",
-    year: "2026",
+    tags: "",
+    image_url: "",
+    live_url: "",
+    github_url: "",
+    metrics_ar: "",
+    metrics_en: "",
+    year: String(new Date().getFullYear()),
   });
+
+  const handleProjectImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const maxWidth = 960;
+        let { width, height } = img;
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressed = canvas.toDataURL("image/jpeg", 0.82);
+          setNewProj((prev) => ({ ...prev, image_url: compressed }));
+        }
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleClearAllData = async () => {
+    const confirmed = window.confirm(
+      lang === "ar"
+        ? "هل أنت متأكد؟ سيتم حذف جميع المشاريع والمهارات والخبرات والبيانات السابقة بالكامل لتبدأ إدخال بياناتك من الصفر."
+        : "Are you sure? This will delete all existing projects, skills, experiences, and profile fields so you can start fresh."
+    );
+    if (!confirmed) return;
+    setSaving(true);
+    try {
+      const res = await fetch("/api/portfolio", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "clear_all_data" }),
+      });
+      if (res.ok) {
+        await refreshData();
+        showNotice(
+          lang === "ar"
+            ? "تم مسح جميع البيانات السابقة بنجاح! يمكنك الآن إدخال بياناتك."
+            : "All previous data cleared! You can now add your own."
+        );
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const [newSkill, setNewSkill] = useState({
     category: "frontend",
@@ -303,7 +358,7 @@ export default function AdminDashboardPage() {
 
   const handleAddProject = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newProj.title_ar || !newProj.title_en) return;
+    if (!newProj.title_ar.trim() && !newProj.title_en.trim()) return;
     setSaving(true);
     try {
       const res = await fetch("/api/portfolio", {
@@ -322,13 +377,13 @@ export default function AdminDashboardPage() {
           summary_ar: "",
           summary_en: "",
           category: "Full-Stack",
-          tags: "Next.js 15, TypeScript, PostgreSQL",
-          image_url: "project-erp",
-          live_url: "https://example.com",
-          github_url: "https://github.com",
+          tags: "",
+          image_url: "",
+          live_url: "",
+          github_url: "",
           metrics_ar: "",
           metrics_en: "",
-          year: "2026",
+          year: String(new Date().getFullYear()),
         });
         showNotice(
           lang === "ar" ? "تمت إضافة المشروع الجديد بنجاح!" : "Project added!"
@@ -544,13 +599,25 @@ export default function AdminDashboardPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           {toast && (
             <div className="inline-flex items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-300">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>{toast}</span>
             </div>
           )}
+
+          <button
+            type="button"
+            disabled={saving}
+            onClick={handleClearAllData}
+            className="inline-flex items-center gap-1.5 rounded-2xl border border-red-500/25 bg-red-500/10 px-4 py-2.5 text-xs font-bold text-red-600 transition hover:bg-red-500/20 dark:text-red-300"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            <span>
+              {lang === "ar" ? "مسح كل البيانات السابقة" : "Clear All Data"}
+            </span>
+          </button>
 
           <button
             type="button"
@@ -633,7 +700,7 @@ export default function AdminDashboardPage() {
                 onChange={(e) =>
                   setProfileForm({ ...profileForm, avatar_url: e.target.value })
                 }
-                placeholder="https://... or /images/hero-portrait.png"
+                placeholder="https://..."
                 className={inputClass}
               />
             </div>
@@ -903,7 +970,7 @@ export default function AdminDashboardPage() {
                 onChange={(e) =>
                   setProfileForm({ ...profileForm, phone: e.target.value })
                 }
-                placeholder="+966 50 123 4567"
+                placeholder="+..."
                 className={inputClass}
               />
             </div>
@@ -1244,22 +1311,32 @@ export default function AdminDashboardPage() {
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-              <select
-                value={newProj.image_url}
-                onChange={(e) => setNewProj({ ...newProj, image_url: e.target.value })}
-                className={inputClass}
-              >
-                <option value="project-erp">واجهة نظام ERP سحابي</option>
-                <option value="project-fintech">واجهة بوابة دفع FinTech</option>
-                <option value="project-devtools">واجهة مراقبة سيرفرات DevTools</option>
-                <option value="project-health">واجهة منصة طبية وحجوزات</option>
-              </select>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="flex items-center gap-3">
+                <label className="cursor-pointer inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-xs font-bold text-slate-800 shadow-sm transition hover:bg-slate-100 dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/15 shrink-0">
+                  <Camera className="h-4 w-4" />
+                  <span>{lang === "ar" ? "رفع صورة المشروع" : "Upload Project Image"}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleProjectImageUpload}
+                    className="hidden"
+                  />
+                </label>
+                <input
+                  type="text"
+                  dir="ltr"
+                  placeholder={lang === "ar" ? "أو الصق رابط صورة (https://...)" : "Or paste image URL"}
+                  value={newProj.image_url}
+                  onChange={(e) => setNewProj({ ...newProj, image_url: e.target.value })}
+                  className={inputClass}
+                />
+              </div>
 
               <input
                 type="text"
                 dir="ltr"
-                placeholder="Tags (comma-separated)"
+                placeholder="Tags (comma-separated, e.g. Next.js, Node.js)"
                 value={newProj.tags}
                 onChange={(e) => setNewProj({ ...newProj, tags: e.target.value })}
                 className={inputClass}
@@ -1267,7 +1344,7 @@ export default function AdminDashboardPage() {
               <input
                 type="text"
                 dir="ltr"
-                placeholder="Live Demo URL"
+                placeholder="Live Demo URL (optional)"
                 value={newProj.live_url}
                 onChange={(e) => setNewProj({ ...newProj, live_url: e.target.value })}
                 className={inputClass}
@@ -1275,7 +1352,7 @@ export default function AdminDashboardPage() {
               <input
                 type="text"
                 dir="ltr"
-                placeholder="GitHub Repo URL"
+                placeholder="GitHub Repo URL (optional)"
                 value={newProj.github_url}
                 onChange={(e) => setNewProj({ ...newProj, github_url: e.target.value })}
                 className={inputClass}

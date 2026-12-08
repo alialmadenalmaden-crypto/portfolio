@@ -36,7 +36,7 @@ export function ProjectCaseStudyModal() {
 
   const resolveProjectImage = (key: string) => {
     const bp = process.env.NEXT_PUBLIC_BASE_PATH || "";
-    if (key && key.startsWith("http")) {
+    if (key && (key.startsWith("http") || key.startsWith("data:"))) {
       return key;
     }
     if (key && key.startsWith("/")) {
@@ -45,47 +45,18 @@ export function ProjectCaseStudyModal() {
     if (key === "project-fintech") return `${bp}/images/project-fintech.png?v=2`;
     if (key === "project-devtools") return `${bp}/images/project-devtools.png?v=2`;
     if (key === "project-health") return `${bp}/images/project-health.png?v=2`;
-    return `${bp}/images/project-erp.png?v=2`;
+    if (key === "project-erp") return `${bp}/images/project-erp.png?v=2`;
+    return `${bp}/images/ali-logo.jpg`;
   };
 
   const imgSrc = resolveProjectImage(activeCaseStudy.image_url);
 
-  // Rich architectural case study breakdown per project
-  const isFintech = activeCaseStudy.image_url === "project-fintech";
-  const isDevtools = activeCaseStudy.image_url === "project-devtools";
-  const isHealth = activeCaseStudy.image_url === "project-health";
-
-  const challengeText = isFintech
-    ? lang === "ar"
-      ? "بناء محرك دفع وتجارة إلكترونية متعدد المتاجر يعالج آلاف العمليات المالية المتزامنة دون تضارب في المخزون أو تأخير في تأكيد الدفع."
-      : "Engineering a multi-vendor checkout engine handling thousands of concurrent transactions with zero inventory race conditions."
-    : isDevtools
-    ? lang === "ar"
-      ? "مراقبة عشرات الخدمات السحابية ونقاط النهاية (APIs) في الوقت الفعلي مع اكتشاف الأعطال وإرسال التنبيهات خلال أجزاء من الثانية."
-      : "Monitoring 80+ distributed cloud endpoints in real time with sub-second anomaly detection and instant alerting."
-    : isHealth
-    ? lang === "ar"
-      ? "تنظيم مواعيد العيادات والسجلات الصحية الرقمية ومنع تضارب الحجوزات مع أتمتة التذكير عبر الواتساب."
-      : "Streamlining multi-clinic appointment scheduling, electronic patient records, and automated WhatsApp reminders."
-    : lang === "ar"
-    ? "تصميم منصة سحابية موحدة لإدارة الفرق الهندسية، المهام، والفوترة اللحظية مع نظام صلاحيات دقيق متعدد المستويات (RBAC)."
-    : "Architecting a unified cloud ERP workspace for engineering teams with real-time boards, automated billing, and strict RBAC.";
-
-  const solutionText = isFintech
-    ? lang === "ar"
-      ? "تم تصميم معمارية معاملات ذرية (Atomic Transactions) على PostgreSQL مع أقفال متزامنة، وربط Webhooks مشفرة لبوابات الدفع مع بث حالة الطلب فورا عبر WebSockets."
-      : "Implemented ACID database transactions with optimistic locking in PostgreSQL, webhook signature verification, and live WebSocket order streams."
-    : isDevtools
-    ? lang === "ar"
-      ? "بناء عامل فحص موزع غير متزامن يجمع قياسات زمن الاستجابة (p95/p99) ويخزنها بكفاءة مع لوحة تحكم تفاعلية متصلة لحظياً."
-      : "Built an asynchronous telemetry collector tracking p95/p99 latency percentiles with live streaming dashboards and instant Telegram/Slack hooks."
-    : isHealth
-    ? lang === "ar"
-      ? "تطوير محرك جدولة زمني ذكي يمنع التداخل تلقائياً، مع واجهة ثنائية اللغة فائقة السلاسة وربط مباشر مع واجهة WhatsApp Business API."
-      : "Engineered a conflict-free time-slot engine paired with a bilingual RTL/LTR patient portal and automated WhatsApp notification pipelines."
-    : lang === "ar"
-    ? "اعتماد Next.js 15 مع Server Actions وطبقة تخزين مؤقت عبر Redis لتقليص زمن تحميل التقارير، مع فصل كامل لطبقات البيانات والصلاحيات عبر Prisma و PostgreSQL."
-    : "Leveraged Next.js 15 SSR streaming, Redis query caching, and normalized PostgreSQL schemas via Prisma ORM for sub-second dashboard performance.";
+  const challengeText = summary;
+  const solutionText =
+    metrics ||
+    (lang === "ar"
+      ? "تم تطوير النظام بمعمارية نظيفة وأداء عالٍ وتوافق كامل مع كافة الأجهزة."
+      : "Engineered with clean architecture, responsive UI, and high production reliability.");
 
   return (
     <AnimatePresence>
@@ -249,25 +220,29 @@ export function ProjectCaseStudyModal() {
                 </div>
 
                 <div className="flex items-center gap-3 shrink-0">
-                  <a
-                    href={activeCaseStudy.github_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-white px-5 py-3 text-xs sm:text-sm font-bold text-slate-800 transition hover:bg-slate-100 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
-                  >
-                    <Github className="h-4 w-4" />
-                    <span>{lang === "ar" ? "الكود المصدري" : "Source Code"}</span>
-                  </a>
+                  {activeCaseStudy.github_url && (
+                    <a
+                      href={activeCaseStudy.github_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-white px-5 py-3 text-xs sm:text-sm font-bold text-slate-800 transition hover:bg-slate-100 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
+                    >
+                      <Github className="h-4 w-4" />
+                      <span>{lang === "ar" ? "الكود المصدري" : "Source Code"}</span>
+                    </a>
+                  )}
 
-                  <a
-                    href={activeCaseStudy.live_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-cinema-primary inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-xs sm:text-sm font-bold"
-                  >
-                    <span>{lang === "ar" ? "فتح المنصة الحية" : "Launch Live Demo"}</span>
-                    <ExternalLink className="h-4 w-4" />
-                  </a>
+                  {activeCaseStudy.live_url && (
+                    <a
+                      href={activeCaseStudy.live_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-cinema-primary inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-xs sm:text-sm font-bold"
+                    >
+                      <span>{lang === "ar" ? "فتح المنصة الحية" : "Launch Live Demo"}</span>
+                      <ExternalLink className="h-4 w-4" />
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
