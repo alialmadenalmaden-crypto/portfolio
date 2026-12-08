@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import type { ProjectItem } from "@/lib/types";
 import { useApp } from "@/context/AppContext";
 import { Tilt3DCard } from "@/components/Tilt3DCard";
@@ -25,6 +25,23 @@ export function LuxuryProjectCard({
   const { setActiveCaseStudy } = useApp();
 
   const item = portfolio || dbProjectToPortfolioProject(project, lang);
+  const gallery = item.gallery.length > 0 ? item.gallery : [item.mainImage];
+
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    setActiveImageIdx(0);
+  }, [item.id, gallery.length]);
+
+  useEffect(() => {
+    if (gallery.length <= 1 || isPaused) return;
+    const timer = window.setInterval(() => {
+      setActiveImageIdx((prev) => (prev + 1) % gallery.length);
+    }, 3200);
+    return () => window.clearInterval(timer);
+  }, [gallery.length, isPaused]);
+
   const openDetails = () => {
     setActiveCaseStudy(portfolioProjectToDbShape(item));
   };
@@ -33,9 +50,13 @@ export function LuxuryProjectCard({
 
   return (
     <Tilt3DCard intensity={5}>
-      <article className="group cinema-card cinema-card-hover h-full overflow-hidden flex flex-col justify-between p-4 sm:p-5">
+      <article
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        className="group cinema-card cinema-card-hover h-full overflow-hidden flex flex-col justify-between p-4 sm:p-5"
+      >
         <div>
-          {/* Primary Visual Focus: Uniform 16:10 Showcase Preview Image */}
+          {/* Primary Visual Focus: Uniform 16:10 Auto-Rotating Showcase Carousel */}
           <div
             role="button"
             tabIndex={0}
@@ -53,21 +74,26 @@ export function LuxuryProjectCard({
             }
             className="relative aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-[22px] bg-slate-900 border border-slate-200/70 dark:border-white/[0.08] focus:outline-none focus:ring-2 focus:ring-slate-400"
           >
-            <img
-              src={item.mainImage}
-              alt={item.title}
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
-            />
+            {gallery.map((imgUrl, idx) => (
+              <img
+                key={`${imgUrl}-${idx}`}
+                src={imgUrl}
+                alt={`${item.title} ${idx + 1}`}
+                loading="lazy"
+                decoding="async"
+                className={`absolute inset-0 h-full w-full object-cover object-center transition-all duration-700 ease-out group-hover:scale-105 ${
+                  idx === activeImageIdx ? "opacity-100 scale-100" : "opacity-0 scale-[1.03] pointer-events-none"
+                }`}
+              />
+            ))}
 
             {/* Soft Cinematic Bottom Gradient Vignette */}
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
 
-            {/* Top Badges: Primary Type + Multi-Categories / Year */}
+            {/* Top Badges: Multi-Categories & Year / Slide Counter */}
             <div className="absolute top-3.5 inset-x-3.5 flex items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
-                {item.categories.slice(0, 2).map((cat) => (
+                {item.categories.slice(0, 3).map((cat) => (
                   <span
                     key={cat}
                     className="rounded-full border border-white/20 bg-black/60 backdrop-blur-md px-3 py-1 text-[11px] font-semibold text-white"
@@ -77,7 +103,11 @@ export function LuxuryProjectCard({
                 ))}
               </div>
               <span className="rounded-full border border-white/15 bg-black/60 backdrop-blur-md px-3 py-1 font-mono text-[11px] text-zinc-200 shrink-0">
-                {item.year ? `${item.year} • ` : ""}#{String(index + 1).padStart(2, "0")}
+                {gallery.length > 1
+                  ? `${activeImageIdx + 1}/${gallery.length}`
+                  : item.year
+                  ? `${item.year} • #${String(index + 1).padStart(2, "0")}`
+                  : `#${String(index + 1).padStart(2, "0")}`}
               </span>
             </div>
 
@@ -89,22 +119,48 @@ export function LuxuryProjectCard({
               </span>
             </div>
 
-            {/* Bottom Outcome Pill */}
-            {metrics && (
-              <div className="absolute bottom-3.5 inset-x-3.5">
+            {/* Bottom Outcome Pill + Interactive Gallery Dots */}
+            <div className="absolute bottom-3.5 inset-x-3.5 flex items-end justify-between gap-3">
+              {metrics ? (
                 <div className="inline-flex max-w-full items-center gap-2 rounded-2xl border border-white/15 bg-black/65 backdrop-blur-md px-3.5 py-2 text-xs text-zinc-100">
                   <Sparkles className="h-3.5 w-3.5 text-theme-accent shrink-0" />
                   <span className="line-clamp-1">{metrics}</span>
                 </div>
-              </div>
-            )}
+              ) : (
+                <span />
+              )}
+
+              {gallery.length > 1 && (
+                <div
+                  className="flex items-center gap-1.5 rounded-full border border-white/15 bg-black/65 backdrop-blur-md px-2.5 py-1.5 shrink-0"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {gallery.map((_, dotIdx) => (
+                    <button
+                      key={dotIdx}
+                      type="button"
+                      aria-label={`Slide ${dotIdx + 1}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveImageIdx(dotIdx);
+                      }}
+                      className={`h-1.5 rounded-full transition-all ${
+                        dotIdx === activeImageIdx
+                          ? "w-4 bg-white"
+                          : "w-1.5 bg-white/40 hover:bg-white/75"
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Editorial Content Below Image */}
           <div className="px-2 pt-5 pb-2 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[11px] font-bold tracking-wide text-theme-accent">
-                {item.category}
+                {item.categories.join(" • ")}
               </span>
               {item.status && (
                 <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">

@@ -28,10 +28,39 @@ import {
 export function ProjectCaseStudyModal() {
   const { lang, activeCaseStudy, setActiveCaseStudy } = useApp();
   const [zoomIndex, setZoomIndex] = useState<number | null>(null);
+  const [activeSlideIdx, setActiveSlideIdx] = useState(0);
+  const [bannerPaused, setBannerPaused] = useState(false);
+
+  const customMatch: PortfolioProject | undefined = activeCaseStudy
+    ? [...CUSTOM_SOFTWARE_PROJECTS, ...COMPANY_PROFILE_WORKS].find(
+        (item) => String(item.id) === String(activeCaseStudy.id)
+      )
+    : undefined;
+
+  const project: PortfolioProject | null = activeCaseStudy
+    ? customMatch || dbProjectToPortfolioProject(activeCaseStudy, lang)
+    : null;
+
+  const galleryImages = project
+    ? project.gallery.length > 0
+      ? project.gallery
+      : [project.mainImage]
+    : [];
 
   useEffect(() => {
     setZoomIndex(null);
+    setActiveSlideIdx(0);
   }, [activeCaseStudy]);
+
+  useEffect(() => {
+    if (!activeCaseStudy || galleryImages.length <= 1 || bannerPaused || zoomIndex !== null) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setActiveSlideIdx((prev) => (prev + 1) % galleryImages.length);
+    }, 3400);
+    return () => window.clearInterval(timer);
+  }, [activeCaseStudy, galleryImages.length, bannerPaused, zoomIndex]);
 
   useEffect(() => {
     if (!activeCaseStudy) return;
@@ -48,18 +77,7 @@ export function ProjectCaseStudyModal() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeCaseStudy, zoomIndex, setActiveCaseStudy]);
 
-  if (!activeCaseStudy) return null;
-
-  const customMatch: PortfolioProject | undefined = [
-    ...CUSTOM_SOFTWARE_PROJECTS,
-    ...COMPANY_PROFILE_WORKS,
-  ].find((item) => String(item.id) === String(activeCaseStudy.id));
-
-  const project: PortfolioProject =
-    customMatch || dbProjectToPortfolioProject(activeCaseStudy, lang);
-
-  const galleryImages =
-    project.gallery.length > 0 ? project.gallery : [project.mainImage];
+  if (!activeCaseStudy || !project) return null;
 
   const challengeText = project.challenge || project.description;
   const solutionText =
@@ -99,22 +117,68 @@ export function ProjectCaseStudyModal() {
 
           {/* Scrollable Modal Body */}
           <div className="overflow-y-auto">
-            {/* 1. PROJECT OVERVIEW: Hero Image Banner & Header */}
+            {/* 1. PROJECT OVERVIEW: Auto-Rotating Hero Banner & Header */}
             <div
-              onClick={() => setZoomIndex(0)}
+              onMouseEnter={() => setBannerPaused(true)}
+              onMouseLeave={() => setBannerPaused(false)}
+              onClick={() => setZoomIndex(activeSlideIdx)}
               className="group relative aspect-[16/9] max-h-[360px] w-full cursor-zoom-in overflow-hidden bg-slate-950"
             >
-              <img
-                src={project.mainImage}
-                alt={project.title}
-                className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
-              />
+              {galleryImages.map((src, idx) => (
+                <img
+                  key={`${src}-${idx}`}
+                  src={src}
+                  alt={`${project.title} ${idx + 1}`}
+                  className={`absolute inset-0 h-full w-full object-cover object-center transition-all duration-700 group-hover:scale-[1.02] ${
+                    idx === activeSlideIdx
+                      ? "opacity-100 scale-100"
+                      : "opacity-0 scale-[1.02] pointer-events-none"
+                  }`}
+                />
+              ))}
               <div className="absolute inset-0 bg-gradient-to-t from-[#090d18] via-black/30 to-transparent" />
 
               <span className="absolute top-4 start-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-md">
                 <ZoomIn className="h-3.5 w-3.5 text-theme-accent" />
-                <span>{lang === "ar" ? "اضغط لتكبير الصورة" : "Click to Zoom"}</span>
+                <span>
+                  {galleryImages.length > 1
+                    ? `${activeSlideIdx + 1}/${galleryImages.length} • ${
+                        lang === "ar" ? "اضغط للتكبير" : "Click to Zoom"
+                      }`
+                    : lang === "ar"
+                    ? "اضغط لتكبير الصورة"
+                    : "Click to Zoom"}
+                </span>
               </span>
+
+              {galleryImages.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous slide"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveSlideIdx(
+                        (activeSlideIdx - 1 + galleryImages.length) % galleryImages.length
+                      );
+                    }}
+                    className="absolute start-4 top-1/2 -translate-y-1/2 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white backdrop-blur-md transition hover:bg-black/85"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next slide"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveSlideIdx((activeSlideIdx + 1) % galleryImages.length);
+                    }}
+                    className="absolute end-4 top-1/2 -translate-y-1/2 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white backdrop-blur-md transition hover:bg-black/85"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </>
+              )}
 
               <div className="absolute bottom-5 inset-x-6 flex flex-wrap items-end justify-between gap-4">
                 <div className="space-y-2">

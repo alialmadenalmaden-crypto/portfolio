@@ -77,10 +77,42 @@ export function slugifyProjectTitle(input: string, fallbackId: string | number):
   return cleaned || `project-${fallbackId}`;
 }
 
+export function parseProjectGallery(rawImageUrl?: string | null): string[] {
+  const val = (rawImageUrl || "").trim();
+  if (!val) return [resolvePortfolioImage("")];
+
+  if (val.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(val);
+      if (Array.isArray(parsed)) {
+        const list = parsed
+          .map((item) => String(item || "").trim())
+          .filter(Boolean)
+          .map((item) => resolvePortfolioImage(item));
+        if (list.length > 0) return list;
+      }
+    } catch {
+      // Fallback to single image below
+    }
+  }
+
+  return [resolvePortfolioImage(val)];
+}
+
 export function resolvePortfolioImage(key?: string | null): string {
   const bp = process.env.NEXT_PUBLIC_BASE_PATH || "";
   const val = (key || "").trim();
   if (!val) return `${bp}/images/ali-logo.jpg`;
+  if (val.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(val);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return resolvePortfolioImage(String(parsed[0] || ""));
+      }
+    } catch {
+      // Ignore invalid JSON
+    }
+  }
   if (val.startsWith("http://") || val.startsWith("https://") || val.startsWith("data:")) {
     return val;
   }
@@ -288,17 +320,37 @@ export function deriveVerifiedRoles(
   return roles;
 }
 
+export function parseExplicitCategories(rawCategory?: string | null): string[] {
+  const raw = (rawCategory || "").trim();
+  if (!raw) return [];
+  if (raw.includes("|")) {
+    return raw
+      .split("|")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  const knownSingle = PROJECT_FILTER_CATEGORIES.filter((c) => c !== "ALL") as string[];
+  if (knownSingle.includes(raw)) {
+    return [raw];
+  }
+  return [];
+}
+
 export function dbProjectToPortfolioProject(
   project: ProjectItem,
   lang: "ar" | "en" = "ar"
 ): PortfolioProject {
   const technologies = parseProjectTechnologies(project.tags);
   const companyProfile = isCompanyProfileCategory(project.category);
+  const explicitCats = parseExplicitCategories(project.category);
   const categories = companyProfile
     ? ["Company Profiles & Graphic Design"]
+    : explicitCats.length > 0
+    ? explicitCats
     : inferSoftwareCategories(project, technologies);
 
-  const mainImage = resolvePortfolioImage(project.image_url);
+  const gallery = parseProjectGallery(project.image_url);
+  const mainImage = gallery[0] || resolvePortfolioImage(project.image_url);
   const title = lang === "ar" ? project.title_ar : project.title_en;
   const description = lang === "ar" ? project.summary_ar : project.summary_en;
   const metrics = (lang === "ar" ? project.metrics_ar : project.metrics_en)?.trim();
@@ -317,7 +369,7 @@ export function dbProjectToPortfolioProject(
     technologies,
     role: companyProfile ? [] : deriveVerifiedRoles(project, categories, technologies),
     mainImage,
-    gallery: mainImage ? [mainImage] : [],
+    gallery,
     features: [],
     goals: undefined,
     challenge: undefined,

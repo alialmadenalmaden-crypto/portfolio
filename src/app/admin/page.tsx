@@ -10,6 +10,11 @@ import {
   normalizeSocialUrl,
   type CustomSocialItem,
 } from "@/lib/media";
+import {
+  PROJECT_FILTER_CATEGORIES,
+  CATEGORY_LABELS,
+  parseProjectGallery,
+} from "@/lib/projectsPortfolio";
 import { SocialPlatformIcon } from "@/components/SocialPlatformIcon";
 import { encodeSkillMeta, getSkillDisplayName } from "@/lib/skillMeta";
 import { getTechBrandProfile } from "@/components/TechBrandIcon";
@@ -54,7 +59,7 @@ export default function AdminDashboardPage() {
     title_en: "",
     summary_ar: "",
     summary_en: "",
-    category: "Full-Stack",
+    category: "Web Development",
     tags: "",
     image_url: "",
     live_url: "",
@@ -64,34 +69,92 @@ export default function AdminDashboardPage() {
     year: String(new Date().getFullYear()),
   });
 
-  const handleProjectImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const maxWidth = 1600;
-        let { width, height } = img;
-        if (width > maxWidth) {
-          height = Math.round((height * maxWidth) / width);
-          width = maxWidth;
-        }
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        if (ctx) {
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = "high";
-          ctx.drawImage(img, 0, 0, width, height);
-          const compressed = canvas.toDataURL("image/jpeg", 0.92);
-          setNewProj((prev) => ({ ...prev, image_url: compressed }));
-        }
+  const [selectedProjectCats, setSelectedProjectCats] = useState<string[]>([
+    "Web Development",
+  ]);
+  const [newProjGallery, setNewProjGallery] = useState<string[]>([]);
+  const [newProjImageInput, setNewProjImageInput] = useState("");
+
+  const toggleProjectCategory = (cat: string) => {
+    if (cat === "Company Profiles & Graphic Design") {
+      setSelectedProjectCats(["Company Profiles & Graphic Design"]);
+      return;
+    }
+
+    setSelectedProjectCats((prev) => {
+      const withoutProfile = prev.filter(
+        (c) => c !== "Company Profiles & Graphic Design"
+      );
+      if (withoutProfile.includes(cat)) {
+        const remaining = withoutProfile.filter((c) => c !== cat);
+        return remaining.length > 0 ? remaining : [cat];
+      }
+      return [...withoutProfile, cat];
+    });
+  };
+
+  const compressImageFile = (file: File): Promise<string | null> =>
+    new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxWidth = 1400;
+          let { width, height } = img;
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (ctx) {
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", 0.88));
+          } else {
+            resolve(null);
+          }
+        };
+        img.onerror = () => resolve(null);
+        img.src = String(reader.result);
       };
-      img.src = String(reader.result);
-    };
-    reader.readAsDataURL(file);
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(file);
+    });
+
+  const handleProjectImageUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    const processed = await Promise.all(files.map(compressImageFile));
+    const valid = processed.filter((x): x is string => Boolean(x));
+    if (valid.length > 0) {
+      setNewProjGallery((prev) => [...prev, ...valid]);
+    }
+    e.target.value = "";
+  };
+
+  const handleAddProjectImageUrl = () => {
+    const url = newProjImageInput.trim();
+    if (!url) return;
+    setNewProjGallery((prev) => [...prev, url]);
+    setNewProjImageInput("");
+  };
+
+  const handleRemoveProjectImage = (idx: number) => {
+    setNewProjGallery((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const handleMakeMainProjectImage = (idx: number) => {
+    setNewProjGallery((prev) => {
+      if (idx <= 0 || idx >= prev.length) return prev;
+      const chosen = prev[idx];
+      return [chosen, ...prev.filter((_, i) => i !== idx)];
+    });
   };
 
   const handleClearAllData = async () => {
@@ -448,12 +511,32 @@ export default function AdminDashboardPage() {
     if (!newProj.title_ar.trim() && !newProj.title_en.trim()) return;
     setSaving(true);
     try {
+      const pendingUrl = newProjImageInput.trim();
+      const finalImages = pendingUrl
+        ? [...newProjGallery, pendingUrl]
+        : newProjGallery;
+      const encodedImageUrl =
+        finalImages.length > 1
+          ? JSON.stringify(finalImages)
+          : finalImages.length === 1
+          ? finalImages[0]
+          : newProj.image_url.trim();
+
+      const payloadProject = {
+        ...newProj,
+        category:
+          selectedProjectCats.length > 0
+            ? selectedProjectCats.join(" | ")
+            : "Web Development",
+        image_url: encodedImageUrl,
+      };
+
       const res = await fetch("/api/portfolio", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           type: "add_project",
-          project: newProj,
+          project: payloadProject,
         }),
       });
       if (res.ok) {
@@ -463,7 +546,7 @@ export default function AdminDashboardPage() {
           title_en: "",
           summary_ar: "",
           summary_en: "",
-          category: "Full-Stack",
+          category: "Web Development",
           tags: "",
           image_url: "",
           live_url: "",
@@ -472,6 +555,9 @@ export default function AdminDashboardPage() {
           metrics_en: "",
           year: String(new Date().getFullYear()),
         });
+        setSelectedProjectCats(["Web Development"]);
+        setNewProjGallery([]);
+        setNewProjImageInput("");
         showNotice(
           lang === "ar" ? "تمت إضافة المشروع الجديد بنجاح!" : "Project added!"
         );
@@ -1512,34 +1598,164 @@ export default function AdminDashboardPage() {
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="flex items-center gap-3">
-                <label className="cursor-pointer inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-xs font-bold text-slate-800 shadow-sm transition hover:bg-slate-100 dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/15 shrink-0">
+            {/* Multi-Category Selection (Link project to one or multiple filter tabs) */}
+            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 space-y-3 dark:border-white/[0.08] dark:bg-white/[0.03]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="text-xs font-extrabold text-slate-800 dark:text-white">
+                  {lang === "ar"
+                    ? "ربط المشروع بالتصنيفات (يمكنك اختيار أكثر من مكان في الفلترة):"
+                    : "Project Categories (Select one or multiple filters):"}
+                </label>
+                <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                  {selectedProjectCats.join(" • ")}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {PROJECT_FILTER_CATEGORIES.filter((c) => c !== "ALL").map((cat) => {
+                  const active = selectedProjectCats.includes(cat);
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => toggleProjectCategory(cat)}
+                      className={`rounded-full px-3.5 py-2 text-xs font-semibold transition ${
+                        active
+                          ? "bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-950"
+                          : "border border-slate-200/90 bg-white/80 text-slate-700 hover:bg-slate-100 dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-slate-300"
+                      }`}
+                    >
+                      {CATEGORY_LABELS[cat][lang]}
+                    </button>
+                  );
+                })}
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    toggleProjectCategory("Company Profiles & Graphic Design")
+                  }
+                  className={`rounded-full px-3.5 py-2 text-xs font-semibold transition ${
+                    selectedProjectCats.includes("Company Profiles & Graphic Design")
+                      ? "bg-amber-600 text-white shadow-sm"
+                      : "border border-amber-500/30 bg-amber-500/10 text-amber-700 hover:bg-amber-500/20 dark:text-amber-300"
+                  }`}
+                >
+                  Company Profiles &amp; Graphic Design
+                </button>
+              </div>
+            </div>
+
+            {/* Multi-Image Project Gallery Uploader & URL Adder */}
+            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 space-y-3 dark:border-white/[0.08] dark:bg-white/[0.03]">
+              <div>
+                <h3 className="text-xs font-extrabold text-slate-800 dark:text-white">
+                  {lang === "ar"
+                    ? "صور المشروع (أضف أكثر من صورة لتتقلب تلقائياً أمام العميل):"
+                    : "Project Gallery Images (Multiple photos auto-rotate in showcase):"}
+                </h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  {lang === "ar"
+                    ? "يمكنك تحديد عدة صور معاً من جهازك أو إضافة روابط صور متعددة واحدة تلو الأخرى."
+                    : "Select multiple files from your device or add multiple image URLs."}
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <label className="cursor-pointer inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-xs font-bold text-slate-800 shadow-sm transition hover:bg-slate-100 dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/15 shrink-0">
                   <Camera className="h-4 w-4" />
-                  <span>{lang === "ar" ? "رفع صورة المشروع" : "Upload Project Image"}</span>
+                  <span>
+                    {lang === "ar" ? "رفع صورة أو عدة صور" : "Upload 1+ Photos"}
+                  </span>
                   <input
                     type="file"
+                    multiple
                     accept="image/*"
                     onChange={handleProjectImageUpload}
                     className="hidden"
                   />
                 </label>
+
                 <input
                   type="text"
                   dir="ltr"
-                  placeholder={lang === "ar" ? "أو الصق رابط صورة (https://...)" : "Or paste image URL"}
-                  value={newProj.image_url}
-                  onChange={(e) => setNewProj({ ...newProj, image_url: e.target.value })}
+                  placeholder={
+                    lang === "ar"
+                      ? "أو الصق رابط صورة (https://...) ثم اضغط إضافة صورة"
+                      : "Or paste image URL (https://...) and click Add Image"
+                  }
+                  value={newProjImageInput}
+                  onChange={(e) => setNewProjImageInput(e.target.value)}
                   className={inputClass}
                 />
+
+                <button
+                  type="button"
+                  onClick={handleAddProjectImageUrl}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-2xl bg-slate-900 px-4 py-3 text-xs font-bold text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200 shrink-0"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>{lang === "ar" ? "إضافة صورة" : "Add Image"}</span>
+                </button>
               </div>
 
+              {newProjGallery.length > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                  {newProjGallery.map((src, idx) => (
+                    <div
+                      key={`${idx}-${src.slice(0, 24)}`}
+                      className="relative group overflow-hidden rounded-xl border border-slate-200 bg-slate-900 dark:border-white/15"
+                    >
+                      <div className="aspect-[16/10] w-full overflow-hidden">
+                        <img
+                          src={src}
+                          alt={`Project preview ${idx + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      <div className="flex items-center justify-between gap-1 bg-black/75 px-2 py-1.5 text-[10px] text-white">
+                        {idx === 0 ? (
+                          <span className="font-bold text-emerald-300">
+                            {lang === "ar" ? "رئيسية" : "Main"}
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleMakeMainProjectImage(idx)}
+                            className="underline text-slate-200 hover:text-white"
+                          >
+                            {lang === "ar" ? "تعيين رئيسية" : "Set Main"}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveProjectImage(idx)}
+                          className="text-red-300 hover:text-red-200 font-bold"
+                        >
+                          {lang === "ar" ? "حذف" : "Remove"}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <input
                 type="text"
                 dir="ltr"
                 placeholder="Tags (comma-separated, e.g. Next.js, Node.js)"
                 value={newProj.tags}
                 onChange={(e) => setNewProj({ ...newProj, tags: e.target.value })}
+                className={inputClass}
+              />
+              <input
+                type="text"
+                dir="ltr"
+                placeholder={lang === "ar" ? "سنة التنفيذ (مثال: 2026)" : "Year (e.g. 2026)"}
+                value={newProj.year}
+                onChange={(e) => setNewProj({ ...newProj, year: e.target.value })}
                 className={inputClass}
               />
               <input
@@ -1579,6 +1795,11 @@ export default function AdminDashboardPage() {
                 <div>
                   <span className="font-mono text-xs text-slate-400">
                     {pr.category} • {pr.year}
+                    {parseProjectGallery(pr.image_url).length > 1
+                      ? ` • ${parseProjectGallery(pr.image_url).length} ${
+                          lang === "ar" ? "صور" : "photos"
+                        }`
+                      : ""}
                   </span>
                   <h3 className="text-base font-bold text-slate-900 dark:text-white mt-0.5">
                     {lang === "ar" ? pr.title_ar : pr.title_en}
