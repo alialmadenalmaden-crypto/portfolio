@@ -1,16 +1,26 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { MarqueeSpotlightSkills } from "@/components/MarqueeSpotlightSkills";
-import { SkillsCategoryCarousel } from "@/components/SkillsCategoryCarousel";
+import {
+  SkillsCategoryCarousel,
+  getSkillsForCategory,
+  type SkillSectionId,
+} from "@/components/SkillsCategoryCarousel";
 import { KineticHeading } from "@/components/KineticHeading";
 import { Sparkles } from "lucide-react";
 
 export default function SkillsPage() {
   const { lang, data, loading } = useApp();
   const skills = data?.skills || [];
-  const [externalSkillId, setExternalSkillId] = useState<number | null>(null);
+  const [activeCategoryId, setActiveCategoryId] =
+    useState<SkillSectionId>("frontend");
+
+  const filteredSkills = useMemo(
+    () => getSkillsForCategory(skills, activeCategoryId),
+    [skills, activeCategoryId]
+  );
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-20 space-y-8">
@@ -35,24 +45,25 @@ export default function SkillsPage() {
         />
         <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300/90 max-w-2xl leading-relaxed">
           {lang === "ar"
-            ? "استكشف منظومة التقنيات حسب كل تخصص برمجي، ثم استعرض تفاصيل كل تقنية ومستوى إتقانها في بيئة الإنتاج."
-            : "Explore core stacks by engineering discipline above, then inspect proficiency levels and capabilities below."}
+            ? "اختر التخصص البرمجي لعرض تقنياته في الشريط المتحرك واستعراض تفاصيل كل تقنية ومستوى إتقانها في بيئة الإنتاج."
+            : "Select a discipline below to filter the technology spotlight and infinite skills marquee."}
         </p>
       </header>
 
-      {/* 2 & 3. New Enhancement: 6 Main Category Boxes + Animated Horizontal Technology Carousel */}
+      {/* 2. Six Main Category Boxes Directly Controlling the Bottom Skills Component */}
       <SkillsCategoryCarousel
         skills={skills}
         lang={lang}
-        onSelectMatchingSkill={(skillId) => setExternalSkillId(skillId)}
+        activeCategoryId={activeCategoryId}
+        onSelectCategory={(categoryId) => setActiveCategoryId(categoryId)}
       />
 
-      {/* 4 & 5. Preserved Existing Design: Spotlight Details Panel + Counter-Scrolling Skill Ribbons */}
-      {skills.length > 0 ? (
+      {/* 3 & 4. Preserved Existing Design: Spotlight Details Panel + Bottom Counter-Scrolling Skill Ribbons */}
+      {filteredSkills.length > 0 ? (
         <MarqueeSpotlightSkills
-          skills={skills}
+          skills={filteredSkills}
           lang={lang}
-          externalSkillId={externalSkillId}
+          categoryKey={activeCategoryId}
         />
       ) : !loading ? (
         <div className="cinema-card p-12 text-center text-sm font-medium text-slate-500 dark:text-slate-400">

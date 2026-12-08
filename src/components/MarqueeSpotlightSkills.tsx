@@ -16,12 +16,18 @@ export function MarqueeSpotlightSkills({
   skills,
   lang,
   externalSkillId,
+  categoryKey,
 }: {
   skills: SkillItem[];
   lang: "ar" | "en";
   externalSkillId?: number | null;
+  categoryKey?: string;
 }) {
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
+
+  useEffect(() => {
+    setSelectedIndex(0);
+  }, [categoryKey]);
 
   useEffect(() => {
     if (externalSkillId === undefined || externalSkillId === null) return;
@@ -45,8 +51,14 @@ export function MarqueeSpotlightSkills({
   const firstHalf = skills.slice(0, midPoint);
   const secondHalf = skills.slice(midPoint);
 
-  const ribbonOne = [...firstHalf, ...firstHalf, ...firstHalf, ...firstHalf];
-  const ribbonTwo = [...secondHalf, ...secondHalf, ...secondHalf, ...secondHalf];
+  const repeatList = (chunk: SkillItem[]) => {
+    if (chunk.length === 0) return [];
+    const times = chunk.length <= 2 ? 6 : 4;
+    return Array.from({ length: times }, () => chunk).flat();
+  };
+
+  const ribbonOne = repeatList(firstHalf);
+  const ribbonTwo = repeatList(secondHalf);
 
   const categoryLabel = (cat: string) => {
     switch (cat) {
