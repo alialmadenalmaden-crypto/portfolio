@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import type { SkillItem } from "@/lib/types";
 import { getTechBrandProfile } from "@/components/TechBrandIcon";
 import { getSkillDisplayName } from "@/lib/skillMeta";
@@ -15,11 +15,21 @@ import {
 export function MarqueeSpotlightSkills({
   skills,
   lang,
+  externalSkillId,
 }: {
   skills: SkillItem[];
   lang: "ar" | "en";
+  externalSkillId?: number | null;
 }) {
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
+
+  useEffect(() => {
+    if (externalSkillId === undefined || externalSkillId === null) return;
+    const foundIdx = skills.findIndex((s) => s.id === externalSkillId);
+    if (foundIdx !== -1) {
+      setSelectedIndex(foundIdx);
+    }
+  }, [externalSkillId, skills]);
 
   if (!skills || skills.length === 0) return null;
 
