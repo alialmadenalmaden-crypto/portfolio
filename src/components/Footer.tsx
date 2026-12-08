@@ -19,7 +19,7 @@ export function Footer() {
   const socials = getAllSocialLinks(p);
 
   return (
-    <footer className="mt-24 pb-24 md:pb-12 mx-auto w-full max-w-6xl px-4 sm:px-6">
+    <footer className="mt-10 sm:mt-12 pb-20 md:pb-10 mx-auto w-full max-w-6xl px-4 sm:px-6">
       <div className="cinema-card p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-400">
           <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />

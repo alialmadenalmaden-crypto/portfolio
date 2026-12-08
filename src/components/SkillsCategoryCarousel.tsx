@@ -228,7 +228,7 @@ export function SkillsCategoryCarousel({
       }
     >
       {/* SIX MAIN CATEGORY BOXES ONLY (Direct control for bottom Spotlight & Skills Marquee) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
         {SKILL_CATEGORIES.map((cat) => {
           const isActive = cat.id === activeCategoryId;
           const CatIcon = cat.icon;

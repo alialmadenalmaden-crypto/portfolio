@@ -109,7 +109,7 @@ export default function HomePage() {
   const DirectionalArrow = lang === "ar" ? ArrowLeft : ArrowRight;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-6 sm:pt-10 pb-20">
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-4 sm:pt-6 pb-12">
       {/* SCENE 01: EXECUTIVE HERO WITH 3D TILT PORTRAIT */}
       <motion.section
         initial={{ opacity: 0, y: 22, scale: 0.98 }}
@@ -278,7 +278,7 @@ export default function HomePage() {
       </motion.section>
 
       {/* SCENE 02: 3D SCROLL CAMERA STATS BAR + LIVE VISITORS */}
-      <ScrollCameraSection className="mt-10 grid grid-cols-2 md:grid-cols-5 gap-4 sm:gap-5">
+      <ScrollCameraSection className="mt-5 sm:mt-6 grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
         {[
           {
             val: p?.projects_count ?? 0,
@@ -323,14 +323,14 @@ export default function HomePage() {
       </ScrollCameraSection>
 
       {/* SCENE 02.5: ANIMATED LASER CIRCUIT SERVICES HUB */}
-      <ScrollCameraSection className="mt-16">
+      <ScrollCameraSection className="mt-8 sm:mt-10">
         <CircuitServicesHub lang={lang} />
       </ScrollCameraSection>
 
       {/* SCENE 03: WIDESCREEN PROJECTS SHOWCASE WITH INTERACTIVE CASE STUDY MODAL */}
-      <ScrollCameraSection className="mt-24">
+      <ScrollCameraSection className="mt-10 sm:mt-12">
         <div id="featured-works" className="scroll-mt-28">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5 sm:mb-6">
             <div className="space-y-2">
               <div className="inline-flex items-center gap-2 text-xs font-semibold text-theme-accent">
                 <Sparkles className="h-3.5 w-3.5" />
@@ -366,7 +366,7 @@ export default function HomePage() {
           </div>
 
           {projects.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
               {projects.slice(0, 4).map((proj, idx) => (
                 <LuxuryProjectCard
                   key={proj.id}
@@ -385,8 +385,8 @@ export default function HomePage() {
       </ScrollCameraSection>
 
       {/* SCENE 04: INTERACTIVE MOVING SKILLS MARQUEE */}
-      <ScrollCameraSection className="mt-24">
-        <div className="mb-10 space-y-2">
+      <ScrollCameraSection className="mt-10 sm:mt-12">
+        <div className="mb-5 sm:mb-6 space-y-2">
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-theme-accent">
             <Sparkles className="h-3.5 w-3.5" />
             <span>
@@ -416,7 +416,7 @@ export default function HomePage() {
       </ScrollCameraSection>
 
       {/* SCENE 05: ENGINEERING METHODOLOGY & CAREER EXPERIENCE */}
-      <ScrollCameraSection className="mt-24 space-y-12">
+      <ScrollCameraSection className="mt-10 sm:mt-12 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-theme-accent">
@@ -538,8 +538,8 @@ export default function HomePage() {
       </ScrollCameraSection>
 
       {/* SCENE 06: EMBEDDED DIRECT CONTACT & COLLABORATION STUDIO */}
-      <ScrollCameraSection className="mt-24">
-        <div id="contact-studio" className="scroll-mt-28 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <ScrollCameraSection className="mt-10 sm:mt-12">
+        <div id="contact-studio" className="scroll-mt-28 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
           <div className="lg:col-span-5 cinema-card p-7 sm:p-9 space-y-6">
             <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-slate-100/80 px-3.5 py-1 text-xs font-semibold text-slate-700 dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-slate-200">
               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />

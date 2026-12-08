@@ -63,8 +63,8 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-16">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-5 sm:pt-6 pb-12">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
         <div className="lg:col-span-5 cinema-card p-7 sm:p-9 space-y-6">
           <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-slate-100/80 px-3.5 py-1 text-xs font-semibold text-slate-700 dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-slate-200">
             <span className="h-2 w-2 rounded-full bg-emerald-400" />

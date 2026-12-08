@@ -25,7 +25,7 @@ export default function WhoAmIPage() {
     : "";
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-16">
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-5 sm:pt-6 pb-12">
       {/* Main Two-Column Cinematic Bio Section */}
       <motion.section
         initial={{ opacity: 0, y: 16 }}
@@ -112,11 +112,11 @@ export default function WhoAmIPage() {
 
       {/* Career Experience Section */}
       {experiences.length > 0 && (
-        <section className="mt-14">
-          <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white mb-6">
+        <section className="mt-8 sm:mt-10">
+          <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white mb-4 sm:mb-5">
             {lang === "ar" ? "المسيرة والخبرات العملية" : "Professional Experience"}
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
             {experiences.map((exp) => (
               <div
                 key={exp.id}

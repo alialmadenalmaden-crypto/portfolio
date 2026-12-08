@@ -17,11 +17,13 @@ export function MarqueeSpotlightSkills({
   lang,
   externalSkillId,
   categoryKey,
+  ribbonsFirst = false,
 }: {
   skills: SkillItem[];
   lang: "ar" | "en";
   externalSkillId?: number | null;
   categoryKey?: string;
+  ribbonsFirst?: boolean;
 }) {
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
 
@@ -147,10 +149,8 @@ export function MarqueeSpotlightSkills({
     );
   };
 
-  return (
-    <div className="space-y-7">
-      {/* 1. UNIFIED SPOTLIGHT STAGE */}
-      <div className="relative overflow-hidden cinema-card p-6 sm:p-10">
+  const spotlightStage = (
+      <div className="relative overflow-hidden cinema-card p-5 sm:p-8">
         {/* Top Bar of Spotlight Stage */}
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-200/70 dark:border-white/[0.08]">
           <div className="flex items-center gap-2.5">
@@ -323,11 +323,12 @@ export function MarqueeSpotlightSkills({
           </div>
         </div>
       </div>
+  );
 
-      {/* 2. COUNTER-SCROLLING INFINITE CINEMATIC MARQUEE RIBBONS WITH SCULPTED ICON BADGES */}
-      <div className="marquee-container space-y-3.5 py-1" dir="ltr">
-        <div className="relative overflow-hidden marquee-fade-mask py-1">
-          <div className="animate-marquee-left gap-3.5">
+  const marqueeRibbons = (
+      <div className="marquee-container space-y-2.5 py-0.5" dir="ltr">
+        <div className="relative overflow-hidden marquee-fade-mask py-0.5">
+          <div className="animate-marquee-left gap-3">
             {ribbonOne.map((sk, i) => {
               const realIdx = skills.findIndex((s) => s.id === sk.id);
               const isSelected = sk.id === activeSkill.id;
@@ -342,8 +343,8 @@ export function MarqueeSpotlightSkills({
         </div>
 
         {ribbonTwo.length > 0 && (
-          <div className="relative overflow-hidden marquee-fade-mask py-1">
-            <div className="animate-marquee-right gap-3.5">
+          <div className="relative overflow-hidden marquee-fade-mask py-0.5">
+            <div className="animate-marquee-right gap-3">
               {ribbonTwo.map((sk, i) => {
                 const realIdx = skills.findIndex((s) => s.id === sk.id);
                 const isSelected = sk.id === activeSkill.id;
@@ -358,6 +359,21 @@ export function MarqueeSpotlightSkills({
           </div>
         )}
       </div>
+  );
+
+  return (
+    <div className="space-y-4 sm:space-y-5">
+      {ribbonsFirst ? (
+        <>
+          {marqueeRibbons}
+          {spotlightStage}
+        </>
+      ) : (
+        <>
+          {spotlightStage}
+          {marqueeRibbons}
+        </>
+      )}
     </div>
   );
 }

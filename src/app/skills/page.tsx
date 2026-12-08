@@ -23,9 +23,9 @@ export default function SkillsPage() {
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-20 space-y-8">
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-5 sm:pt-6 pb-14 space-y-4 sm:space-y-5">
       {/* 1. Title & Description (Consistent with existing design) */}
-      <header className="cinema-card p-6 sm:p-9 space-y-2.5">
+      <header className="cinema-card p-5 sm:p-7 space-y-2">
         <div className="inline-flex items-center gap-2 text-xs font-semibold text-theme-accent">
           <Sparkles className="h-3.5 w-3.5" />
           <span>
@@ -58,12 +58,13 @@ export default function SkillsPage() {
         onSelectCategory={(categoryId) => setActiveCategoryId(categoryId)}
       />
 
-      {/* 3 & 4. Preserved Existing Design: Spotlight Details Panel + Bottom Counter-Scrolling Skill Ribbons */}
+      {/* 3 & 4. Moving Skill Ribbons Directly Under Categories + Spotlight Details Box */}
       {filteredSkills.length > 0 ? (
         <MarqueeSpotlightSkills
           skills={filteredSkills}
           lang={lang}
           categoryKey={activeCategoryId}
+          ribbonsFirst
         />
       ) : !loading ? (
         <div className="cinema-card p-12 text-center text-sm font-medium text-slate-500 dark:text-slate-400">

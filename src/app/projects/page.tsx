@@ -67,9 +67,9 @@ export default function ProjectsPage() {
         ];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-20 space-y-12">
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-5 sm:pt-6 pb-14 space-y-5 sm:space-y-6">
       {/* HERO HEADER + SECTION SWITCHER + HORIZONTAL FILTER PILLS */}
-      <section className="cinema-card p-6 sm:p-10 space-y-7">
+      <section className="cinema-card p-5 sm:p-8 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-theme-accent">
@@ -193,7 +193,7 @@ export default function ProjectsPage() {
       {activeView === "software" && (
         <section aria-label={lang === "ar" ? "المشاريع البرمجية" : "Software Projects"}>
           {loading && dbProjects.length === 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
               {[0, 1].map((n) => (
                 <div
                   key={n}
@@ -208,7 +208,7 @@ export default function ProjectsPage() {
           ) : filteredSoftware.length > 0 ? (
             <motion.div
               layout
-              className="grid grid-cols-1 md:grid-cols-2 gap-8"
+              className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6"
             >
               <AnimatePresence mode="popLayout">
                 {filteredSoftware.map((proj, idx) => (
@@ -270,7 +270,7 @@ export default function ProjectsPage() {
       <section
         id="company-profiles"
         aria-labelledby="company-profiles-heading"
-        className="pt-4 border-t border-slate-200/70 dark:border-white/[0.08] space-y-6"
+        className="pt-4 border-t border-slate-200/70 dark:border-white/[0.08] space-y-4 sm:space-y-5"
       >
         <div className="cinema-card p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
@@ -308,7 +308,7 @@ export default function ProjectsPage() {
         </div>
 
         {companyProfiles.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
             {companyProfiles.map((work, idx) => (
               <LuxuryProjectCard
                 key={work.slug}

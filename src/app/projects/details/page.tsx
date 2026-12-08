@@ -190,7 +190,7 @@ export default function ProjectDetailsPage() {
   }>;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6 pt-8 pb-20 space-y-8">
+    <div className="mx-auto max-w-5xl px-4 sm:px-6 pt-5 sm:pt-6 pb-14 space-y-5">
       {/* Top Breadcrumb Navigation */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
