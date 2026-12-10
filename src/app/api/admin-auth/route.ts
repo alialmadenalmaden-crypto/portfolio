@@ -3,6 +3,7 @@ import {
   COOKIE_NAME,
   createSessionToken,
   isAdminAuthenticated,
+  verifyAdminCredentials,
   verifyPassword,
 } from "@/lib/adminAuth";
 import { isSupabaseConfigured } from "@/lib/supabase";
@@ -20,11 +21,19 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
+    const hasIdentifier =
+      typeof body?.username === "string" || typeof body?.email === "string";
+    const identifier = String(body?.username ?? body?.email ?? "");
     const password = String(body?.password || "");
+    const rememberMe = body?.rememberMe !== false;
 
-    if (!verifyPassword(password)) {
+    const valid = hasIdentifier
+      ? verifyAdminCredentials(identifier, password)
+      : verifyPassword(password);
+
+    if (!valid) {
       return NextResponse.json(
-        { ok: false, error: "Invalid password" },
+        { ok: false, error: "Invalid credentials" },
         { status: 401 }
       );
     }
@@ -41,7 +50,7 @@ export async function POST(request: Request) {
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
       path: "/",
-      maxAge: 60 * 60 * 24 * 14, // 14 days
+      ...(rememberMe ? { maxAge: 60 * 60 * 24 * 30 } : {}),
     });
 
     return res;

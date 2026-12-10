@@ -7,6 +7,16 @@ function getAdminSecret(): string {
   return process.env.ADMIN_PASSWORD || "ali2026";
 }
 
+function getAllowedIdentifiers(): string[] {
+  const candidates = [
+    process.env.ADMIN_USERNAME,
+    process.env.ADMIN_EMAIL,
+  ]
+    .map((v) => (v || "").trim().toLowerCase())
+    .filter(Boolean);
+  return candidates;
+}
+
 function signToken(secret: string): string {
   return crypto
     .createHmac("sha256", secret)
@@ -18,6 +28,21 @@ export function verifyPassword(input: string): boolean {
   const expected = getAdminSecret();
   if (!input || input.length !== expected.length) return false;
   return crypto.timingSafeEqual(Buffer.from(input), Buffer.from(expected));
+}
+
+export function verifyAdminCredentials(
+  identifier: string,
+  password: string
+): boolean {
+  const cleanIdentifier = (identifier || "").trim().toLowerCase();
+  if (!cleanIdentifier) return false;
+
+  const allowed = getAllowedIdentifiers();
+  if (allowed.length > 0 && !allowed.includes(cleanIdentifier)) {
+    return false;
+  }
+
+  return verifyPassword(password);
 }
 
 export function createSessionToken(): string {

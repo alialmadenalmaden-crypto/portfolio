@@ -16,6 +16,7 @@ import {
   parseProjectGallery,
   encodeProjectLinksBundle,
 } from "@/lib/projectsPortfolio";
+import { AdminLoginScreen } from "@/components/AdminLoginScreen";
 import { SocialPlatformIcon } from "@/components/SocialPlatformIcon";
 import { encodeSkillMeta, getSkillDisplayName } from "@/lib/skillMeta";
 import { getTechBrandProfile } from "@/components/TechBrandIcon";
@@ -32,7 +33,6 @@ import {
   Phone,
   Globe,
   Camera,
-  Lock,
   LogOut,
   Database,
 } from "lucide-react";
@@ -42,9 +42,6 @@ export default function AdminDashboardPage() {
   const [authChecked, setAuthChecked] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [storageMode, setStorageMode] = useState<"supabase" | "local">("local");
-  const [passwordInput, setPasswordInput] = useState("");
-  const [authError, setAuthError] = useState("");
-  const [loggingIn, setLoggingIn] = useState(false);
 
   const [activeSection, setActiveSection] = useState<
     "profile" | "socials" | "projects" | "skills" | "messages"
@@ -426,39 +423,6 @@ export default function AdminDashboardPage() {
     }
   }, [authenticated]);
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoggingIn(true);
-    setAuthError("");
-    try {
-      const res = await fetch("/api/admin-auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password: passwordInput }),
-      });
-      if (res.ok) {
-        const json = await res.json();
-        setAuthenticated(true);
-        setStorageMode(json.storage === "supabase" ? "supabase" : "local");
-        setPasswordInput("");
-      } else {
-        setAuthError(
-          lang === "ar"
-            ? "كلمة المرور غير صحيحة، حاول مرة أخرى."
-            : "Incorrect password. Please try again."
-        );
-      }
-    } catch {
-      setAuthError(
-        lang === "ar"
-          ? "تعذر الاتصال بالخادم."
-          : "Could not reach authentication server."
-      );
-    } finally {
-      setLoggingIn(false);
-    }
-  };
-
   const handleLogout = async () => {
     await fetch("/api/admin-auth", { method: "DELETE" });
     setAuthenticated(false);
@@ -700,62 +664,12 @@ export default function AdminDashboardPage() {
 
   if (!authenticated) {
     return (
-      <div className="mx-auto max-w-md px-4 pt-16 pb-24">
-        <form onSubmit={handleLogin} className="cinema-card p-7 sm:p-9 space-y-6">
-          <div className="flex flex-col items-center text-center space-y-2">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-slate-100 text-slate-900 dark:border-white/15 dark:bg-white/10 dark:text-white">
-              <Lock className="h-5 w-5" />
-            </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
-              {lang === "ar" ? "دخول لوحة التحكم" : "Admin Dashboard Login"}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-              {lang === "ar"
-                ? "أدخل كلمة المرور لإدارة محتوى موقعك وصورتك وروابطك."
-                : "Enter your password to manage your portfolio content."}
-            </p>
-          </div>
-
-          {authError && (
-            <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-3.5 text-center text-xs font-bold text-red-600 dark:text-red-300">
-              {authError}
-            </div>
-          )}
-
-          <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
-              {lang === "ar" ? "كلمة المرور" : "Password"}
-            </label>
-            <input
-              type="password"
-              required
-              autoFocus
-              dir="ltr"
-              value={passwordInput}
-              onChange={(e) => setPasswordInput(e.target.value)}
-              placeholder="••••••••"
-              className={inputClass}
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loggingIn}
-            className="btn-cinema-primary w-full inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-bold disabled:opacity-60"
-          >
-            <Lock className="h-4 w-4" />
-            <span>
-              {loggingIn
-                ? lang === "ar"
-                  ? "جاري التحقق..."
-                  : "Signing in..."
-                : lang === "ar"
-                ? "دخول"
-                : "Sign In"}
-            </span>
-          </button>
-        </form>
-      </div>
+      <AdminLoginScreen
+        onSuccess={(storage) => {
+          setStorageMode(storage);
+          setAuthenticated(true);
+        }}
+      />
     );
   }
 
